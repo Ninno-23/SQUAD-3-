@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17132d">
+  <meta name="description" content="Squad 3 Reporter — a colorful digital exhibition of eleven infographic presenters.">
+  <title>SQUAD 3 — REPORTER | Infographic Exhibition</title>
+  <style>
+    :root {
+      --ink: #17132d;
+      --paper: #fffdf8;
+      --muted: #77728d;
+      --purple: #8057f5;
+      --pink: #ff70b7;
+      --orange: #ff9b55;
+      --yellow: #ffd95a;
+      --cyan: #5bd8e8;
+      --green: #8cdb9a;
+      --line: rgba(23,19,45,.12);
+      --shadow: 0 22px 65px rgba(35, 20, 78, .14);
+      --radius: 26px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    body.modal-open { overflow: hidden; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    .noise {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .15;
+      background-image: radial-gradient(rgba(36,25,69,.18) .65px, transparent .65px);
+      background-size: 7px 7px;
+      mask-image: linear-gradient(to bottom, black, transparent 70%);
+    }
+    .topbar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between;
+      width: min(1240px, calc(100% - 44px)); margin: auto; padding: 22px 0;
+      color: white;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 900; letter-spacing: .04em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px;
+      color: var(--ink); background: var(--yellow); transform: rotate(-7deg); font-weight: 1000;
+      box-shadow: 4px 4px 0 rgba(255,255,255,.22);
+    }
+    .topbar nav { display: flex; gap: 25px; align-items: center; font-size: .88rem; font-weight: 750; }
+    .topbar nav a { text-decoration: none; opacity: .83; transition: opacity .2s, transform .2s; }
+    .topbar nav a:hover { opacity: 1; transform: translateY(-2px); }
+    .topbar .nav-cta { background: white; color: var(--ink); padding: 10px 17px; border-radius: 999px; opacity: 1; }
+
+    .hero {
+      min-height: 680px; position: relative; isolation: isolate; overflow: hidden;
+      display: grid; align-items: center; color: white; padding: 130px 22px 90px;
+      background: linear-gradient(118deg, #211641 0%, #392071 46%, #6841c7 100%);
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(1px); }
+    .hero::before { width: 520px; height: 520px; right: -120px; top: -190px; background: radial-gradient(circle at 35% 35%, rgba(255,217,90,.9), rgba(255,112,183,.42) 44%, transparent 72%); animation: float 10s ease-in-out infinite; }
+    .hero::after { width: 430px; height: 430px; left: -170px; bottom: -230px; background: radial-gradient(circle, rgba(91,216,232,.55), transparent 68%); animation: float 12s ease-in-out infinite reverse; }
+    .hero-inner { width: min(1240px, 100%); margin: auto; display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; width: fit-content; padding: 8px 13px;
+      border: 1px solid rgba(255,255,255,.28); border-radius: 999px; background: rgba(255,255,255,.1);
+      color: #fff2b4; font-size: .73rem; letter-spacing: .14em; font-weight: 850; text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px rgba(140,219,154,.15); }
+    h1 { font-size: clamp(3.5rem, 8vw, 7.6rem); line-height: .88; letter-spacing: -.075em; margin: 26px 0 20px; font-weight: 1000; }
+    h1 .squad { display: block; color: var(--yellow); }
+    h1 .reporter { display: block; color: #fff; text-shadow: 5px 7px 0 rgba(20,12,47,.22); }
+    .hero-copy { max-width: 600px; color: rgba(255,255,255,.79); font-size: clamp(1rem, 1.55vw, 1.18rem); margin: 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 10px; border: 0; cursor: pointer;
+      border-radius: 999px; text-decoration: none; padding: 14px 21px; font-weight: 900; transition: transform .22s, box-shadow .22s, background .22s;
+    }
+    .btn:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(10,5,30,.2); }
+    .btn-primary { color: var(--ink); background: var(--yellow); }
+    .btn-ghost { color: white; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); }
+    .hero-art { min-height: 380px; position: relative; display: grid; place-items: center; }
+    .orbit { width: min(360px, 82vw); aspect-ratio: 1; border: 1px dashed rgba(255,255,255,.38); border-radius: 50%; position: absolute; animation: spin 34s linear infinite; }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border-radius: 50%; width: 18px; height: 18px; background: var(--pink); top: 40px; left: 54px; box-shadow: 0 0 25px var(--pink); }
+    .orbit::after { width: 12px; height: 12px; background: var(--cyan); top: auto; left: auto; bottom: 38px; right: 48px; box-shadow: 0 0 25px var(--cyan); }
+    .art-card {
+      width: min(285px, 72vw); min-height: 330px; padding: 25px; border-radius: 28px; position: relative;
+      background: linear-gradient(145deg, #ffe277, #ff9c78 55%, #ff72b8); color: var(--ink);
+      box-shadow: 18px 24px 0 rgba(20,12,47,.23), var(--shadow); transform: rotate(7deg); animation: cardbob 5s ease-in-out infinite;
+    }
+    .art-card .mini-label { font-size: .68rem; font-weight: 1000; letter-spacing: .17em; }
+    .art-card .mini-number { font-size: 6.4rem; line-height: .95; letter-spacing: -.1em; font-weight: 1000; margin-top: 30px; }
+    .art-card .mini-title { font-size: 1.42rem; max-width: 170px; font-weight: 1000; line-height: 1.05; }
+    .art-star { position: absolute; right: 18px; bottom: 23px; font-size: 3rem; animation: twinkle 2.4s ease-in-out infinite; }
+    .sticker { position: absolute; border-radius: 50%; display: grid; place-items: center; font-weight: 1000; box-shadow: 0 13px 25px rgba(10,5,30,.2); }
+    .sticker.one { width: 82px; height: 82px; top: 8px; right: 5px; background: var(--cyan); color: var(--ink); transform: rotate(13deg); }
+    .sticker.two { width: 74px; height: 74px; bottom: 18px; left: 2px; background: var(--green); color: var(--ink); transform: rotate(-13deg); }
+    .scroll-cue { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.65); font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .scroll-cue span { display: block; text-align: center; font-size: 1.25rem; animation: bob 1.5s infinite; }
+
+    .ticker { overflow: hidden; background: var(--yellow); color: var(--ink); transform: rotate(-1.4deg) scale(1.02); margin: -14px 0 42px; border-block: 2px solid var(--ink); }
+    .ticker-track { display: flex; width: max-content; gap: 30px; padding: 13px 0; font-size: .78rem; font-weight: 1000; letter-spacing: .16em; animation: ticker 28s linear infinite; }
+    .ticker-track span::after { content: "✦"; margin-left: 30px; }
+    main { width: min(1240px, calc(100% - 44px)); margin: auto; }
+    .section-intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 70px 0 25px; }
+    .section-kicker { margin: 0 0 8px; color: #8057f5; text-transform: uppercase; font-weight: 1000; letter-spacing: .17em; font-size: .72rem; }
+    h2 { margin: 0; font-size: clamp(2rem, 4.3vw, 3.7rem); letter-spacing: -.06em; line-height: 1.02; }
+    .section-note { max-width: 420px; color: var(--muted); margin: 0; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+    .stat { display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: white; padding: 9px 13px; border-radius: 999px; font-size: .83rem; font-weight: 850; box-shadow: 0 6px 20px rgba(35,20,78,.05); }
+    .stat strong { font-size: 1rem; }
+    .stat-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+    .stat.pending .stat-dot { background: var(--orange); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin: 30px 0 20px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter {
+      border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; cursor: pointer;
+      color: var(--muted); background: white; font-size: .82rem; font-weight: 850; transition: .2s;
+    }
+    .filter.active, .filter:hover { color: white; border-color: var(--ink); background: var(--ink); }
+    .search { position: relative; width: min(310px, 100%); }
+    .search input { width: 100%; border: 1px solid var(--line); border-radius: 999px; background: white; padding: 12px 16px 12px 42px; outline: 0; color: var(--ink); }
+    .search input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(128,87,245,.12); }
+    .search span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px; }
+    .member-card {
+      --accent: #8057f5; --soft: #eee8ff; position: relative; overflow: hidden; display: flex; flex-direction: column;
+      min-height: 320px; border: 1px solid rgba(23,19,45,.1); border-radius: var(--radius); background: white;
+      box-shadow: 0 12px 30px rgba(35,20,78,.055); transition: transform .28s, box-shadow .28s, border-color .28s;
+      opacity: 0; transform: translateY(22px);
+    }
+    .member-card.visible { opacity: 1; transform: translateY(0); }
+    .member-card:hover { transform: translateY(-8px) rotate(-.35deg); box-shadow: 0 25px 48px rgba(35,20,78,.13); border-color: var(--accent); }
+    .card-art { min-height: 145px; position: relative; overflow: hidden; padding: 20px; background: var(--soft); }
+    .card-art::before, .card-art::after { content: ""; position: absolute; border-radius: 50%; background: var(--accent); opacity: .23; }
+    .card-art::before { width: 180px; height: 180px; right: -40px; top: -72px; }
+    .card-art::after { width: 105px; height: 105px; right: 76px; bottom: -69px; border: 15px solid var(--accent); background: transparent; opacity: .7; }
+    .card-number { position: relative; z-index: 1; font-size: 4.6rem; line-height: 1; font-weight: 1000; letter-spacing: -.1em; color: var(--accent); }
+    .card-pill { position: absolute; right: 16px; top: 17px; z-index: 1; padding: 6px 10px; border-radius: 999px; background: white; color: var(--ink); font-size: .64rem; letter-spacing: .09em; font-weight: 1000; text-transform: uppercase; }
+    .card-symbol { position: absolute; right: 23px; bottom: 12px; z-index: 1; font-size: 2rem; transform: rotate(10deg); }
+    .card-content { padding: 19px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+    .member-label { margin: 0 0 5px; color: var(--accent); font-size: .68rem; font-weight: 1000; text-transform: uppercase; letter-spacing: .15em; }
+    .member-name { margin: 0; font-size: 1.28rem; line-height: 1.15; letter-spacing: -.04em; }
+    .member-topic { margin: 8px 0 16px; color: var(--muted); font-size: .86rem; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+    .view-link { display: inline-flex; align-items: center; gap: 7px; border: 0; padding: 0; background: transparent; color: var(--ink); font-size: .83rem; font-weight: 950; cursor: pointer; text-decoration: none; }
+    .view-link:hover { color: var(--accent); }
+    .arrow-circle { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--accent); transition: transform .2s; }
+    .view-link:hover .arrow-circle { transform: translateX(4px); }
+    .pending-card { background: linear-gradient(145deg, #fff, #fffaf2); border-style: dashed; box-shadow: none; }
+    .pending-card:hover { transform: translateY(-4px); border-color: var(--orange); }
+    .pending-card .card-art { background: #fff0df; }
+    .pending-card .card-number { color: #e99a54; }
+    .pending-card .member-label { color: #d27d35; }
+    .pending-card .card-pill { background: #fff3e4; color: #a96324; }
+    .pending-card .arrow-circle { background: #e9a25f; }
+    .pending-message { display: inline-flex; gap: 6px; align-items: center; color: #ad7139; font-size: .74rem; font-weight: 850; }
+    .card-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:auto; }
+    .upload-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:#fff; color:var(--ink); cursor:pointer; font-size:.76rem; font-weight:900; }
+    .upload-link:hover { border-color:var(--purple); color:var(--purple); background:#faf8ff; }
+    .upload-link input { display:none; }
+    .viewer-document { display:none; height:100%; min-height:260px; padding:35px; align-items:center; justify-content:center; text-align:center; background:#fff; color:var(--ink); }
+    .viewer-document-inner { max-width:520px; }
+    .viewer-document h3 { margin:0 0 10px; font-size:1.5rem; }
+    .viewer-document p { color:var(--muted); }
+    .viewer-download { display:inline-flex; margin-top:10px; padding:12px 18px; border-radius:999px; background:var(--purple); color:white; text-decoration:none; font-weight:900; }
+    .upload-status { font-size:.72rem; color:var(--muted); margin-top:8px; }
+    .empty-state { display: none; padding: 42px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 20px; }
+
+    .about-band { margin: 100px 0 70px; padding: clamp(25px, 5vw, 52px); border-radius: 32px; color: white; background: var(--ink); position: relative; overflow: hidden; }
+    .about-band::after { content: "✳"; position: absolute; right: 5%; top: -42px; color: rgba(255,217,90,.16); font-size: 17rem; line-height: 1; transform: rotate(15deg); }
+    .about-inner { position: relative; z-index: 1; max-width: 720px; }
+    .about-band h2 { color: var(--yellow); margin-bottom: 14px; }
+    .about-band p { color: rgba(255,255,255,.72); max-width: 690px; margin: 0; }
+    .about-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .about-chips span { padding: 7px 11px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; font-size: .73rem; font-weight: 800; }
+    footer { padding: 27px 22px 38px; background: #f3efff; text-align: center; color: var(--muted); font-size: .8rem; }
+    footer strong { color: var(--ink); }
+
+    .viewer {
+      position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; padding: 14px;
+      background: rgba(15,10,31,.88); backdrop-filter: blur(14px);
+    }
+    .viewer.open { display: flex; animation: fadein .2s ease both; }
+    .viewer-top { width: min(1500px, 100%); margin: 0 auto 12px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: white; }
+    .viewer-heading { min-width: 0; }
+    .viewer-kicker { margin: 0 0 3px; font-size: .65rem; font-weight: 950; letter-spacing: .16em; color: var(--yellow); text-transform: uppercase; }
+    .viewer-title { margin: 0; font-size: clamp(1.05rem, 2vw, 1.5rem); line-height: 1.2; overflow-wrap: anywhere; }
+    .viewer-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: end; }
+    .viewer-button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.23); border-radius: 999px; padding: 9px 13px; color: white; text-decoration: none; background: rgba(255,255,255,.1); cursor: pointer; font-size: .78rem; font-weight: 850; }
+    .viewer-button:hover { background: rgba(255,255,255,.2); }
+    .viewer-frame-wrap { width: min(1500px, 100%); flex: 1; min-height: 0; margin: auto; overflow: hidden; border-radius: 15px; background: #f0eef5; box-shadow: 0 25px 80px rgba(0,0,0,.35); }
+    .viewer-frame { width: 100%; height: 100%; border: 0; background: white; }
+    .viewer-bottom { width: min(1500px, 100%); margin: 12px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: rgba(255,255,255,.65); font-size: .76rem; }
+    .viewer-nav { display: flex; gap: 8px; }
+    .viewer-nav button { border: 1px solid rgba(255,255,255,.22); border-radius: 999px; color: white; background: transparent; padding: 8px 14px; cursor: pointer; font-weight: 800; }
+    .viewer-nav button:disabled { opacity: .3; cursor: not-allowed; }
+
+    @keyframes float { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(25px) translateX(-14px); } }
+    @keyframes cardbob { 0%,100% { transform: rotate(7deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-13px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.2) rotate(12deg); } }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr .7fr; }
+      .gallery { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .hero-art { transform: scale(.85); }
+    }
+    @media (max-width: 650px) {
+      .topbar { width: calc(100% - 32px); padding: 15px 0; }
+      .topbar nav a:not(.nav-cta) { display: none; }
+      .topbar nav { gap: 0; }
+      .brand { font-size: .82rem; }
+      .hero { min-height: 740px; padding: 110px 18px 80px; }
+      .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 0; }
+      .hero-inner .eyebrow { margin-inline: auto; }
+      .hero-copy { margin-inline: auto; }
+      .hero-actions { justify-content: center; }
+      .hero-art { min-height: 290px; margin-top: 18px; transform: scale(.78); }
+      .scroll-cue { bottom: 15px; }
+      main { width: calc(100% - 30px); }
+      .section-intro { align-items: start; flex-direction: column; margin-top: 54px; }
+      .gallery { grid-template-columns: 1fr; gap: 13px; }
+      .member-card { min-height: 285px; }
+      .card-art { min-height: 126px; }
+      .toolbar { align-items: stretch; }
+      .search { width: 100%; }
+      .about-band { margin: 70px 0 45px; }
+      .viewer { padding: 8px; }
+      .viewer-top { align-items: start; }
+      .viewer-actions .viewer-button span { display: none; }
+      .viewer-button { width: 39px; height: 39px; justify-content: center; padding: 0; }
+      .viewer-bottom { font-size: .67rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="hero" id="top">
+    <div class="topbar">
+      <a class="brand" href="#top" aria-label="Squad 3 Reporter home"><span class="brand-mark">S3</span><span>SQUAD 3 <span style="opacity:.58">/</span> REPORTER</span></a>
+      <nav aria-label="Main navigation"><a href="#exhibition">The Exhibition</a><a href="#about">About</a><a class="nav-cta" href="#exhibition">Explore Works ↗</a></nav>
+    </div>
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">BIT-CT 1-A2 · Digital Exhibition</div>
+        <h1><span class="squad">SQUAD 3</span><span class="reporter">REPORTER<span style="color:var(--pink)">.</span></span></h1>
+        <p class="hero-copy">Eleven voices. Eleven perspectives. One creative space. Explore our infographic presentations and discover the ideas each member wants to share.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#exhibition">Explore the Exhibition <span>↗</span></a>
+          <a class="btn btn-ghost" href="#about">About this project</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="art-card"><div class="mini-label">SQUAD 03 · CREATIVE SHOWCASE</div><div class="mini-number">11</div><div class="mini-title">MINDS.<br>IDEAS.<br>INFOGRAPHICS.</div><div class="art-star">✳</div></div>
+        <div class="sticker one">CREATE<br>✦</div><div class="sticker two">SHARE<br>↗</div>
+      </div>
+    </div>
+    <div class="scroll-cue">Scroll to explore <span>⌄</span></div>
+  </header>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>LEARN</span><span>CREATE</span><span>COMMUNICATE</span><span>SHARE IDEAS</span><span>INSPIRE</span><span>LEARN</span><span>CREATE</span><span>COMMUNICATE</span><span>SHARE IDEAS</span><span>INSPIRE</span></div></div>
+
+  <main>
+    <section id="exhibition" aria-labelledby="exhibition-title">
+      <div class="section-intro">
+        <div><p class="section-kicker">The Main Event · 01</p><h2 id="exhibition-title">Meet the presenters<span style="color:var(--purple)">.</span></h2></div>
+        <p class="section-note">Choose a presenter to open their individual work. Use the search and filters to explore the exhibition.</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span class="stat-dot"></span><strong id="loadedCount">6</strong> works uploaded</div>
+        <div class="stat pending"><span class="stat-dot"></span><strong id="pendingCount">5</strong> presentations coming</div>
+        <div class="stat"><strong>11</strong> presenters in Squad 3</div>
+      </div>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter presenters">
+          <button class="filter active" data-filter="all">All 11</button>
+          <button class="filter" data-filter="ready">Uploaded works</button>
+          <button class="filter" data-filter="pending">Coming soon</button>
+        </div>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search a presenter..." aria-label="Search presenters"></label>
+      </div>
+      <div class="gallery" id="gallery" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState">No presenters match your search. Try another name or filter.</div>
+    </section>
+
+    <section class="about-band" id="about">
+      <div class="about-inner">
+        <p class="section-kicker" style="color:var(--pink)">A shared creative space · 02</p>
+        <h2>One squad.<br>Eleven perspectives.</h2>
+        <p>This digital exhibition brings the work of Squad 3 Reporter together in one place. Each presenter has an individual viewing space so the audience can focus on one infographic at a time. More presentations can be added as they are submitted.</p>
+        <div class="about-chips"><span>BIT-CT 1-A2</span><span>11 Presenters</span><span>Infographic Showcase</span><span>Made to Explore</span></div>
+      </div>
+    </section>
+  </main>
+  <footer><strong>SQUAD 3 — REPORTER</strong> · Digital Infographic Exhibition<br>BIT-CT 1-A2 · Learn / Create / Communicate</footer>
+
+  <section class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" aria-hidden="true">
+    <div class="viewer-top">
+      <div class="viewer-heading"><p class="viewer-kicker">SQUAD 3 · INDIVIDUAL PRESENTATION</p><h2 class="viewer-title" id="viewerTitle">Presenter</h2></div>
+      <div class="viewer-actions">
+        <a class="viewer-button" id="openOriginal" href="#" target="_blank" rel="noopener"><b>↗</b><span>Open original</span></a>
+        <button class="viewer-button" id="fullscreenButton" type="button"><b>⛶</b><span>Fullscreen</span></button>
+        <button class="viewer-button" id="closeViewer" type="button" aria-label="Close presentation"><b>✕</b><span>Close</span></button>
+      </div>
+    </div>
+    <div class="viewer-frame-wrap" id="frameWrap">
+      <iframe class="viewer-frame" id="viewerFrame" title="Individual infographic presentation"></iframe>
+      <div class="viewer-document" id="viewerDocument">
+        <div class="viewer-document-inner">
+          <h3 id="documentFileName">Presentation file</h3>
+          <p id="documentMessage">This file type cannot be previewed directly in this browser. Open or download the original file to view it.</p>
+          <a class="viewer-download" id="downloadDocument" href="#" download>Download / Open file</a>
+        </div>
+      </div>
+    </div>
+    <div class="viewer-bottom"><span id="viewerCounter">Presenter 1 of 11</span><div class="viewer-nav"><button id="previousButton" type="button">← Previous</button><button id="nextButton" type="button">Next →</button></div></div>
+  </section>
+
+  <script>
+    // Keep each original file in the SAME folder as this HTML page.
+    // When a missing infographic arrives, replace a pending entry's name and file below.
+    const presenters = [
+      { id: 1, name: "Trazona", topic: "Technical Communication Portfolio", file: "Trazona 3eq Portfolio.html", kind: "html", accent: "#8057f5", soft: "#eee8ff", symbol: "✦" },
+      { id: 2, name: "Bautisa", topic: "Finals Reflection · 3 Essential Questions", file: "BAUTISA_3-EQs (1).pdf", kind: "pdf", accent: "#df7b28", soft: "#fff0df", symbol: "✎" },
+      { id: 3, name: "Escorro, Quilina", topic: "3 Essential Questions", file: "ESCORRO_ Infographics 3 EQ's.pdf", kind: "pdf", accent: "#5a9d54", soft: "#e8f5dc", symbol: "✿" },
+      { id: 4, name: "Son · name to confirm", topic: "The 3 Essential Questions", file: "SON_INFO-1.pdf", kind: "pdf", accent: "#2879ce", soft: "#e3f1ff", symbol: "✧" },
+      { id: 5, name: "Velasco, Humphrey P.", topic: "Essential Questions", file: "VELASCO-3-EQs.pdf", kind: "pdf", accent: "#709b26", soft: "#eff6d8", symbol: "✳" },
+      { id: 6, name: "Ygonia", topic: "The 3 Essential Questions", file: "YGONIA_3_EQ_ (1).pdf", kind: "pdf", accent: "#8c55d9", soft: "#f0e7ff", symbol: "✦" },
+      { id: 7, name: "Presenter 07", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 8, name: "Presenter 08", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 9, name: "Presenter 09", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 10, name: "Presenter 10", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 11, name: "Presenter 11", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" }
+    ];
+
+    // Uploaded files are stored locally in this browser using IndexedDB.
+    // For uploads to be shared across different devices, connect this page to a server.
+    const DB_NAME = 'squad3_infographic_uploads';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'presenterFiles';
+    const uploadedFiles = new Map();
+    const objectUrls = new Map();
+    const allowedExtensions = ['pdf', 'doc', 'docx', 'ppt', 'pptx'];
+
+    function openUploadDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'presenterId' });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function getSavedUploads() {
+      const db = await openUploadDB();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+        request.onsuccess = () => { request.result.forEach(item => uploadedFiles.set(item.presenterId, item)); resolve(); };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveUpload(presenterId, file) {
+      const db = await openUploadDB();
+      return new Promise((resolve, reject) => {
+        const item = { presenterId, fileName: file.name, fileType: file.type, fileBlob: file, updatedAt: Date.now() };
+        const request = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(item);
+        request.onsuccess = () => { uploadedFiles.set(presenterId, item); resolve(item); };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function getUploadUrl(presenterId) {
+      const item = uploadedFiles.get(presenterId);
+      if (!item) return null;
+      if (!objectUrls.has(presenterId)) objectUrls.set(presenterId, URL.createObjectURL(item.fileBlob));
+      return objectUrls.get(presenterId);
+    }
+
+    function hasPresentation(presenter) {
+      return uploadedFiles.has(presenter.id) || Boolean(presenter.file);
+    }
+
+    const gallery = document.getElementById('gallery');
+    const searchInput = document.getElementById('searchInput');
+    const emptyState = document.getElementById('emptyState');
+    const viewer = document.getElementById('viewer');
+    const viewerFrame = document.getElementById('viewerFrame');
+    const viewerTitle = document.getElementById('viewerTitle');
+    const openOriginal = document.getElementById('openOriginal');
+    const viewerCounter = document.getElementById('viewerCounter');
+    let activeFilter = 'all';
+    let currentIndex = 0;
+
+    function safeFileUrl(file) {
+      return './' + encodeURIComponent(file).replace(/'/g, '%27');
+    }
+
+    function renderCards() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = presenters.filter(p => {
+        const matchesFilter = activeFilter === 'all' || (activeFilter === 'ready' ? hasPresentation(p) : !hasPresentation(p));
+        const matchesSearch = (p.name + ' ' + p.topic + ' ' + String(p.id)).toLowerCase().includes(term);
+        return matchesFilter && matchesSearch;
+      });
+      gallery.innerHTML = filtered.map(p => {
+        const ready = hasPresentation(p);
+        return `<article class="member-card ${ready ? '' : 'pending-card'}" style="--accent:${p.accent};--soft:${p.soft}">
+          <div class="card-art"><span class="card-pill">${ready ? 'Work uploaded' : 'Coming soon'}</span><div class="card-number">${String(p.id).padStart(2, '0')}</div><div class="card-symbol">${p.symbol}</div></div>
+          <div class="card-content"><p class="member-label">Presenter ${String(p.id).padStart(2, '0')}</p><h3 class="member-name">${escapeHTML(p.name)}</h3><p class="member-topic">${escapeHTML(p.topic)}</p>
+          <div class="card-actions">
+            ${hasPresentation(p) ? `<button class="view-link" type="button" data-open="${p.id}">View presentation <span class="arrow-circle">↗</span></button>` : `<span class="pending-message">◷ Waiting for infographic</span>`}
+            <label class="upload-link">↑ ${hasPresentation(p) ? 'Replace file' : 'Upload infographic'}
+              <input type="file" data-upload="${p.id}" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+            </label>
+          </div></div>
+        </article>`;
+      }).join('');
+      emptyState.style.display = filtered.length ? 'none' : 'block';
+      document.getElementById('loadedCount').textContent = presenters.filter(p => hasPresentation(p)).length;
+      document.getElementById('pendingCount').textContent = presenters.filter(p => !hasPresentation(p)).length;
+      observeCards();
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+
+    function observeCards() {
+      const cards = document.querySelectorAll('.member-card');
+      if (!('IntersectionObserver' in window)) { cards.forEach(card => card.classList.add('visible')); return; }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+        });
+      }, { threshold: .08 });
+      cards.forEach(card => observer.observe(card));
+    }
+
+    function openPresentation(id) {
+      const index = presenters.findIndex(p => p.id === id);
+      if (index < 0 || !hasPresentation(presenters[index])) return;
+      currentIndex = index;
+      showCurrentPresentation();
+      viewer.classList.add('open');
+      viewer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      document.getElementById('closeViewer').focus();
+    }
+
+    function showCurrentPresentation() {
+      const p = presenters[currentIndex];
+      const saved = uploadedFiles.get(p.id);
+      const url = saved ? getUploadUrl(p.id) : safeFileUrl(p.file);
+      const fileName = saved ? saved.fileName : p.file;
+      const extension = String(fileName).split('.').pop().toLowerCase();
+      const isPdf = extension === 'pdf';
+      const isHtml = extension === 'html' || extension === 'htm';
+      viewerTitle.textContent = p.name + ' — ' + p.topic;
+      openOriginal.href = url;
+      openOriginal.download = saved ? saved.fileName : '';
+      viewerFrame.title = p.name + ' presentation';
+      viewerFrame.style.display = (isPdf || isHtml) ? 'block' : 'none';
+      document.getElementById('viewerDocument').style.display = (isPdf || isHtml) ? 'none' : 'flex';
+      if (isPdf || isHtml) {
+        viewerFrame.src = isPdf ? url + '#view=Fit&toolbar=1&navpanes=0' : url;
+      } else {
+        viewerFrame.src = 'about:blank';
+        document.getElementById('documentFileName').textContent = fileName;
+        document.getElementById('documentMessage').textContent = 'This ' + extension.toUpperCase() + ' file is ready. Your browser may not preview this format here, so use the button below to open or download the original presentation.';
+        const download = document.getElementById('downloadDocument');
+        download.href = url;
+        download.download = saved ? saved.fileName : '';
+      }
+      viewerCounter.textContent = `Presenter ${p.id} of ${presenters.length} · ${presenters.filter(x => hasPresentation(x)).length} works currently uploaded`;
+      const available = presenters.map((x, i) => hasPresentation(x) ? i : -1).filter(i => i >= 0);
+      const pos = available.indexOf(currentIndex);
+      document.getElementById('previousButton').disabled = pos <= 0;
+      document.getElementById('nextButton').disabled = pos >= available.length - 1;
+    }
+
+    function movePresentation(direction) {
+      const available = presenters.map((x, i) => hasPresentation(x) ? i : -1).filter(i => i >= 0);
+      const pos = available.indexOf(currentIndex);
+      const next = available[pos + direction];
+      if (next !== undefined) { currentIndex = next; showCurrentPresentation(); }
+    }
+
+    function closePresentation() {
+      viewer.classList.remove('open');
+      viewer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      viewerFrame.src = 'about:blank';
+    }
+
+    gallery.addEventListener('click', event => {
+      const button = event.target.closest('[data-open]');
+      if (button) openPresentation(Number(button.dataset.open));
+    });
+
+    gallery.addEventListener('change', async event => {
+      const input = event.target.closest('input[data-upload]');
+      if (!input || !input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const extension = file.name.split('.').pop().toLowerCase();
+      const presenterId = Number(input.dataset.upload);
+      if (!allowedExtensions.includes(extension)) {
+        alert('Please upload a PDF, DOC, DOCX, PPT, or PPTX file.');
+        input.value = '';
+        return;
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        alert('The file is too large. Please choose a file smaller than 50 MB.');
+        input.value = '';
+        return;
+      }
+      try {
+        await saveUpload(presenterId, file);
+        const oldUrl = objectUrls.get(presenterId);
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+        objectUrls.delete(presenterId);
+        renderCards();
+        alert('Infographic uploaded for Presenter ' + String(presenterId).padStart(2, '0') + '. It is saved in this browser.');
+      } catch (error) {
+        console.error(error);
+        alert('Upload could not be saved. Check available browser storage and try again.');
+      }
+      input.value = '';
+    });
+    document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+      button.classList.add('active'); activeFilter = button.dataset.filter; renderCards();
+    }));
+    searchInput.addEventListener('input', renderCards);
+    document.getElementById('closeViewer').addEventListener('click', closePresentation);
+    document.getElementById('previousButton').addEventListener('click', () => movePresentation(-1));
+    document.getElementById('nextButton').addEventListener('click', () => movePresentation(1));
+    document.getElementById('fullscreenButton').addEventListener('click', () => {
+      const target = document.getElementById('frameWrap');
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else target.requestFullscreen?.();
+    });
+    viewer.addEventListener('click', event => { if (event.target === viewer) closePresentation(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && viewer.classList.contains('open')) closePresentation();
+      if (viewer.classList.contains('open') && event.key === 'ArrowRight') movePresentation(1);
+      if (viewer.classList.contains('open') && event.key === 'ArrowLeft') movePresentation(-1);
+    });
+
+    getSavedUploads()
+      .catch(error => console.error('Could not load saved uploads:', error))
+      .finally(renderCards);
+  </script>
+</body>
+</html>
