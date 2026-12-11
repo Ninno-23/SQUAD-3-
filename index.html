@@ -165,10 +165,6 @@
     .card-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:auto; }
     .upload-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:#fff; color:var(--ink); cursor:pointer; font-size:.76rem; font-weight:900; }
     .upload-link:hover { border-color:var(--purple); color:var(--purple); background:#faf8ff; }
-    .member-card.upload-complete { --accent:#287a55; --soft:#e8f5dc; border-color:#287a55; background:#f5fbf7; box-shadow:0 12px 30px rgba(40,122,85,.13); }
-    .member-card.upload-complete .card-pill { background:#287a55; color:white; }
-    .upload-link.upload-complete { border-color:#287a55; background:#e8f5dc; color:#176344; }
-    .upload-link.upload-complete:hover { border-color:#176344; background:#d9efdf; color:#145538; }
     .edit-name-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:#faf8ff; color:var(--purple); cursor:pointer; font-size:.76rem; font-weight:900; }
     .edit-name-button:hover { border-color:var(--purple); background:#f0eaff; }
     .upload-link input { display:none; }
@@ -333,9 +329,10 @@
         </div>
       </div>
     </div>
-    <div class="viewer-bottom"><span id="viewerCounter">Presenter 1 of 11</span><div class="viewer-nav"><button id="previousButton" type="button">← Previous</button><button id="nextButton" type="button">Next →</button></div></div>
+    <div class="viewer-bottom"><span id="viewerCounter">Reporter 1 of 11</span><div class="viewer-nav"><button id="previousButton" type="button">← Previous</button><button id="nextButton" type="button">Next →</button></div></div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // Keep each original file in the SAME folder as this HTML page.
     // When a missing infographic arrives, replace a pending entry's name and file below.
@@ -346,15 +343,42 @@
       { id: 4, name: "Son · name to confirm", topic: "The 3 Essential Questions", file: "SON_INFO-1.pdf", kind: "pdf", accent: "#2879ce", soft: "#e3f1ff", symbol: "✧" },
       { id: 5, name: "Velasco, Humphrey P.", topic: "Essential Questions", file: "VELASCO-3-EQs.pdf", kind: "pdf", accent: "#709b26", soft: "#eff6d8", symbol: "✳" },
       { id: 6, name: "Ygonia", topic: "The 3 Essential Questions", file: "YGONIA_3_EQ_ (1).pdf", kind: "pdf", accent: "#8c55d9", soft: "#f0e7ff", symbol: "✦" },
-      { id: 7, name: "Presenter 07", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 8, name: "Presenter 08", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 9, name: "Presenter 09", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 10, name: "Presenter 10", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 11, name: "Presenter 11", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" }
+      { id: 7, name: "Reporter 07", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 8, name: "Reporter 08", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 9, name: "Reporter 09", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 10, name: "Reporter 10", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
+      { id: 11, name: "Reporter 11", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" }
     ];
 
-    // Custom reporter names are saved in this browser and restored on the next visit.
+    // SUPABASE CONFIGURATION
+    // Replace these two values with your own Supabase Project URL and Publishable Key.
+    // Never place a Supabase secret/service-role key in this public HTML file.
+    const SUPABASE_URL = "https://hmjbincrmjaltzrtolwq.supabase.co/rest/v1/";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_X2xq81h_Z7AvnacMs322LA_x2hCB2vV";
+    const STORAGE_BUCKET = 'reporter-files';
+    const TABLE_NAME = 'reporter_infographics';
+    const supabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('PASTE_YOUR') &&
+      SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+      !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_YOUR');
+    const supabaseClient = supabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    // Local browser storage remains available as a fallback until Supabase is configured.
     const NAME_STORAGE_KEY = 'squad3_reporter_names_v1';
+    const DB_NAME = 'squad3_infographic_uploads';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'presenterFiles';
+    const uploadedFiles = new Map();
+    const remoteUploads = new Map();
+    const remoteRecords = new Map();
+    const objectUrls = new Map();
+    const allowedExtensions = ['pdf', 'doc', 'docx', 'ppt', 'pptx'];
+    let backendReady = false;
+    let backendError = false;
+
     function loadCustomNames() {
       try {
         const savedNames = JSON.parse(localStorage.getItem(NAME_STORAGE_KEY) || '{}');
@@ -362,28 +386,18 @@
           if (savedNames[p.id] && typeof savedNames[p.id] === 'string') p.name = savedNames[p.id];
         });
       } catch (error) {
-        console.warn('Could not load saved reporter names:', error);
+        console.warn('Could not load cached reporter names:', error);
       }
     }
+
     function saveCustomNames() {
       try {
         const names = Object.fromEntries(presenters.map(p => [p.id, p.name]));
         localStorage.setItem(NAME_STORAGE_KEY, JSON.stringify(names));
       } catch (error) {
-        console.error('Could not save reporter names:', error);
-        alert('The name could not be saved. Check your browser storage settings.');
+        console.warn('Could not cache reporter names:', error);
       }
     }
-    loadCustomNames();
-
-    // Uploaded files are stored locally in this browser using IndexedDB.
-    // For uploads to be shared across different devices, connect this page to a server.
-    const DB_NAME = 'squad3_infographic_uploads';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'presenterFiles';
-    const uploadedFiles = new Map();
-    const objectUrls = new Map();
-    const allowedExtensions = ['pdf', 'doc', 'docx', 'ppt', 'pptx'];
 
     function openUploadDB() {
       return new Promise((resolve, reject) => {
@@ -406,7 +420,7 @@
       });
     }
 
-    async function saveUpload(presenterId, file) {
+    async function saveUploadLocally(presenterId, file) {
       const db = await openUploadDB();
       return new Promise((resolve, reject) => {
         const item = { presenterId, fileName: file.name, fileType: file.type, fileBlob: file, updatedAt: Date.now() };
@@ -423,9 +437,85 @@
       return objectUrls.get(presenterId);
     }
 
-    function hasPresentation(presenter) {
-      return uploadedFiles.has(presenter.id) || Boolean(presenter.file);
+    function getRemoteUploadUrl(presenterId) {
+      const item = remoteUploads.get(presenterId);
+      return item ? item.publicUrl : null;
     }
+
+    function hasPresentation(presenter) {
+      return remoteUploads.has(presenter.id) || uploadedFiles.has(presenter.id) || Boolean(presenter.file);
+    }
+
+    async function saveRemoteReporterRecord(presenter, extra = {}) {
+      const previous = remoteRecords.get(presenter.id) || {};
+      const record = {
+        reporter_id: presenter.id,
+        reporter_name: presenter.name,
+        topic: presenter.topic,
+        file_name: previous.file_name || null,
+        file_path: previous.file_path || null,
+        updated_at: new Date().toISOString(),
+        ...extra
+      };
+      const { data, error } = await supabaseClient
+        .from(TABLE_NAME)
+        .upsert(record, { onConflict: 'reporter_id' })
+        .select()
+        .single();
+      if (error) throw error;
+      remoteRecords.set(presenter.id, data);
+      return data;
+    }
+
+    async function loadSharedData() {
+      const { data, error } = await supabaseClient.from(TABLE_NAME).select('*');
+      if (error) throw error;
+      (data || []).forEach(record => {
+        const presenter = presenters.find(p => p.id === Number(record.reporter_id));
+        if (!presenter) return;
+        if (record.reporter_name) presenter.name = record.reporter_name;
+        if (record.topic) presenter.topic = record.topic;
+        remoteRecords.set(presenter.id, record);
+        if (record.file_path) {
+          const { data: publicData } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(record.file_path);
+          remoteUploads.set(presenter.id, {
+            fileName: record.file_name || 'infographic',
+            filePath: record.file_path,
+            publicUrl: publicData.publicUrl
+          });
+        }
+      });
+      saveCustomNames();
+      backendReady = true;
+    }
+
+    async function uploadSharedFile(presenterId, file) {
+      const presenter = presenters.find(p => p.id === presenterId);
+      if (!presenter) throw new Error('Reporter not found.');
+      const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '').slice(-120);
+      const filePath = `reporter-${presenterId}/${Date.now()}-${crypto.randomUUID()}-${safeName || 'infographic'}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+      if (uploadError) throw uploadError;
+      const record = await saveRemoteReporterRecord(presenter, {
+        file_name: file.name,
+        file_path: filePath
+      });
+      const { data: publicData } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      remoteRecords.set(presenterId, record);
+      remoteUploads.set(presenterId, { fileName: file.name, filePath, publicUrl: publicData.publicUrl });
+    }
+
+    function ensureBackendReady() {
+      if (supabaseConfigured && (!backendReady || backendError)) {
+        alert('The shared database is not connected. Please check the Supabase URL, Publishable Key, table, bucket, and permissions.');
+        return false;
+      }
+      return true;
+    }
+
+    if (!supabaseConfigured) loadCustomNames();
 
     const gallery = document.getElementById('gallery');
     const searchInput = document.getElementById('searchInput');
@@ -451,14 +541,13 @@
       });
       gallery.innerHTML = filtered.map(p => {
         const ready = hasPresentation(p);
-        const uploaded = uploadedFiles.has(p.id);
-        return `<article class="member-card ${ready ? '' : 'pending-card'} ${uploaded ? 'upload-complete' : ''}" style="--accent:${p.accent};--soft:${p.soft}">
-          <div class="card-art"><span class="card-pill">${uploaded ? 'Upload saved' : ready ? 'Work uploaded' : 'Coming soon'}</span><div class="card-number">${String(p.id).padStart(2, '0')}</div><div class="card-symbol">${p.symbol}</div></div>
+        return `<article class="member-card ${ready ? '' : 'pending-card'}" style="--accent:${p.accent};--soft:${p.soft}">
+          <div class="card-art"><span class="card-pill">${ready ? 'Work uploaded' : 'Coming soon'}</span><div class="card-number">${String(p.id).padStart(2, '0')}</div><div class="card-symbol">${p.symbol}</div></div>
           <div class="card-content"><p class="member-label">Reporter ${String(p.id).padStart(2, '0')}</p><h3 class="member-name">${escapeHTML(p.name)}</h3><p class="member-topic">${escapeHTML(p.topic)}</p>
           <div class="card-actions">
             ${hasPresentation(p) ? `<button class="view-link" type="button" data-open="${p.id}">View presentation <span class="arrow-circle">↗</span></button>` : `<span class="pending-message">◷ Waiting for infographic</span>`}
             <button class="edit-name-button" type="button" data-rename="${p.id}" aria-label="Edit name for ${escapeHTML(p.name)}">✎ Edit name</button>
-            <label class="upload-link ${uploaded ? 'upload-complete' : ''}">↑ ${uploaded ? 'Saved · Replace file' : hasPresentation(p) ? 'Replace file' : 'Upload infographic'}
+            <label class="upload-link">↑ ${hasPresentation(p) ? 'Replace file' : 'Upload infographic'}
               <input type="file" data-upload="${p.id}" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
             </label>
           </div></div>
@@ -499,14 +588,15 @@
     function showCurrentPresentation() {
       const p = presenters[currentIndex];
       const saved = uploadedFiles.get(p.id);
-      const url = saved ? getUploadUrl(p.id) : safeFileUrl(p.file);
-      const fileName = saved ? saved.fileName : p.file;
+      const remote = remoteUploads.get(p.id);
+      const url = remote ? remote.publicUrl : (saved ? getUploadUrl(p.id) : safeFileUrl(p.file));
+      const fileName = remote ? remote.fileName : (saved ? saved.fileName : p.file);
       const extension = String(fileName).split('.').pop().toLowerCase();
       const isPdf = extension === 'pdf';
       const isHtml = extension === 'html' || extension === 'htm';
       viewerTitle.textContent = p.name + ' — ' + p.topic;
       openOriginal.href = url;
-      openOriginal.download = saved ? saved.fileName : '';
+      openOriginal.download = (saved || remote) ? fileName : '';
       viewerFrame.title = p.name + ' presentation';
       viewerFrame.style.display = (isPdf || isHtml) ? 'block' : 'none';
       document.getElementById('viewerDocument').style.display = (isPdf || isHtml) ? 'none' : 'flex';
@@ -518,7 +608,7 @@
         document.getElementById('documentMessage').textContent = 'This ' + extension.toUpperCase() + ' file is ready. Your browser may not preview this format here, so use the button below to open or download the original presentation.';
         const download = document.getElementById('downloadDocument');
         download.href = url;
-        download.download = saved ? saved.fileName : '';
+        download.download = (saved || remote) ? fileName : '';
       }
       viewerCounter.textContent = `${p.name} · Reporter ${currentIndex + 1} of ${presenters.length} · ${presenters.filter(x => hasPresentation(x)).length} works uploaded`;
       const available = presenters.map((x, i) => hasPresentation(x) ? i : -1).filter(i => i >= 0);
@@ -541,7 +631,7 @@
       viewerFrame.src = 'about:blank';
     }
 
-    gallery.addEventListener('click', event => {
+    gallery.addEventListener('click', async event => {
       const renameButton = event.target.closest('[data-rename]');
       if (renameButton) {
         const reporter = presenters.find(p => p.id === Number(renameButton.dataset.rename));
@@ -553,9 +643,19 @@
           alert('Please enter a name. The reporter name cannot be empty.');
           return;
         }
+        if (!ensureBackendReady()) return;
+        const oldName = reporter.name;
         reporter.name = cleanName.slice(0, 80);
-        saveCustomNames();
-        renderCards();
+        try {
+          if (supabaseConfigured) await saveRemoteReporterRecord(reporter);
+          saveCustomNames();
+          renderCards();
+        } catch (error) {
+          reporter.name = oldName;
+          console.error('Could not save shared reporter name:', error);
+          alert('The reporter name could not be saved online. Please check your Supabase setup and try again.');
+          renderCards();
+        }
         return;
       }
       const button = event.target.closest('[data-open]');
@@ -578,16 +678,18 @@
         input.value = '';
         return;
       }
+      if (!ensureBackendReady()) { input.value = ''; return; }
       try {
-        await saveUpload(presenterId, file);
+        if (supabaseConfigured) await uploadSharedFile(presenterId, file);
+        else await saveUploadLocally(presenterId, file);
         const oldUrl = objectUrls.get(presenterId);
         if (oldUrl) URL.revokeObjectURL(oldUrl);
         objectUrls.delete(presenterId);
         renderCards();
-        alert('Infographic uploaded for ' + presenters.find(p => p.id === presenterId).name + '. It is saved in this browser.');
+        alert('Infographic uploaded for ' + presenters.find(p => p.id === presenterId).name + (supabaseConfigured ? '. It is now shared with everyone.' : '. It is saved only in this browser because Supabase is not configured yet.'));
       } catch (error) {
         console.error(error);
-        alert('Upload could not be saved. Check available browser storage and try again.');
+        alert('Upload failed. Check your internet connection and Supabase Storage permissions, then try again.');
       }
       input.value = '';
     });
@@ -611,9 +713,22 @@
       if (viewer.classList.contains('open') && event.key === 'ArrowLeft') movePresentation(-1);
     });
 
-    getSavedUploads()
-      .catch(error => console.error('Could not load saved uploads:', error))
-      .finally(renderCards);
+    async function initializeGallery() {
+      if (supabaseConfigured) {
+        try {
+          await loadSharedData();
+        } catch (error) {
+          backendError = true;
+          console.error('Could not connect to Supabase:', error);
+          alert('Could not connect to the shared Supabase database. Check your project URL, Publishable Key, SQL setup, bucket name, and permissions.');
+        }
+      } else {
+        try { await getSavedUploads(); }
+        catch (error) { console.error('Could not load local uploads:', error); }
+      }
+      renderCards();
+    }
+    initializeGallery();
   </script>
 </body>
 </html>
