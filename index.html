@@ -165,6 +165,12 @@
     .card-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:auto; }
     .upload-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:#fff; color:var(--ink); cursor:pointer; font-size:.76rem; font-weight:900; }
     .upload-link:hover { border-color:var(--purple); color:var(--purple); background:#faf8ff; }
+    .member-card.upload-complete { --accent:#287a55; --soft:#e8f5dc; border-color:#287a55; background:#f5fbf7; box-shadow:0 12px 30px rgba(40,122,85,.13); }
+    .member-card.upload-complete .card-pill { background:#287a55; color:white; }
+    .upload-link.upload-complete { border-color:#287a55; background:#e8f5dc; color:#176344; }
+    .upload-link.upload-complete:hover { border-color:#176344; background:#d9efdf; color:#145538; }
+    .edit-name-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:#faf8ff; color:var(--purple); cursor:pointer; font-size:.76rem; font-weight:900; }
+    .edit-name-button:hover { border-color:var(--purple); background:#f0eaff; }
     .upload-link input { display:none; }
     .viewer-document { display:none; height:100%; min-height:260px; padding:35px; align-items:center; justify-content:center; text-align:center; background:#fff; color:var(--ink); }
     .viewer-document-inner { max-width:520px; }
@@ -277,8 +283,8 @@
   <main>
     <section id="exhibition" aria-labelledby="exhibition-title">
       <div class="section-intro">
-        <div><p class="section-kicker">The Main Event · 01</p><h2 id="exhibition-title">Meet the presenters<span style="color:var(--purple)">.</span></h2></div>
-        <p class="section-note">Choose a presenter to open their individual work. Use the search and filters to explore the exhibition.</p>
+        <div><p class="section-kicker">The Main Event · 01</p><h2 id="exhibition-title">Meet the reporters<span style="color:var(--purple)">.</span></h2></div>
+        <p class="section-note">Choose a reporter to open their individual work. You can also edit each reporter’s displayed name.</p>
       </div>
       <div class="stats" aria-live="polite">
         <div class="stat"><span class="stat-dot"></span><strong id="loadedCount">6</strong> works uploaded</div>
@@ -286,15 +292,15 @@
         <div class="stat"><strong>11</strong> presenters in Squad 3</div>
       </div>
       <div class="toolbar">
-        <div class="filters" role="group" aria-label="Filter presenters">
+        <div class="filters" role="group" aria-label="Filter reporters">
           <button class="filter active" data-filter="all">All 11</button>
           <button class="filter" data-filter="ready">Uploaded works</button>
           <button class="filter" data-filter="pending">Coming soon</button>
         </div>
-        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search a presenter..." aria-label="Search presenters"></label>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search a reporter..." aria-label="Search presenters"></label>
       </div>
       <div class="gallery" id="gallery" aria-live="polite"></div>
-      <div class="empty-state" id="emptyState">No presenters match your search. Try another name or filter.</div>
+      <div class="empty-state" id="emptyState">No reporters match your search. Try another name or filter.</div>
     </section>
 
     <section class="about-band" id="about">
@@ -346,6 +352,29 @@
       { id: 10, name: "Presenter 10", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
       { id: 11, name: "Presenter 11", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" }
     ];
+
+    // Custom reporter names are saved in this browser and restored on the next visit.
+    const NAME_STORAGE_KEY = 'squad3_reporter_names_v1';
+    function loadCustomNames() {
+      try {
+        const savedNames = JSON.parse(localStorage.getItem(NAME_STORAGE_KEY) || '{}');
+        presenters.forEach(p => {
+          if (savedNames[p.id] && typeof savedNames[p.id] === 'string') p.name = savedNames[p.id];
+        });
+      } catch (error) {
+        console.warn('Could not load saved reporter names:', error);
+      }
+    }
+    function saveCustomNames() {
+      try {
+        const names = Object.fromEntries(presenters.map(p => [p.id, p.name]));
+        localStorage.setItem(NAME_STORAGE_KEY, JSON.stringify(names));
+      } catch (error) {
+        console.error('Could not save reporter names:', error);
+        alert('The name could not be saved. Check your browser storage settings.');
+      }
+    }
+    loadCustomNames();
 
     // Uploaded files are stored locally in this browser using IndexedDB.
     // For uploads to be shared across different devices, connect this page to a server.
@@ -422,12 +451,14 @@
       });
       gallery.innerHTML = filtered.map(p => {
         const ready = hasPresentation(p);
-        return `<article class="member-card ${ready ? '' : 'pending-card'}" style="--accent:${p.accent};--soft:${p.soft}">
-          <div class="card-art"><span class="card-pill">${ready ? 'Work uploaded' : 'Coming soon'}</span><div class="card-number">${String(p.id).padStart(2, '0')}</div><div class="card-symbol">${p.symbol}</div></div>
-          <div class="card-content"><p class="member-label">Presenter ${String(p.id).padStart(2, '0')}</p><h3 class="member-name">${escapeHTML(p.name)}</h3><p class="member-topic">${escapeHTML(p.topic)}</p>
+        const uploaded = uploadedFiles.has(p.id);
+        return `<article class="member-card ${ready ? '' : 'pending-card'} ${uploaded ? 'upload-complete' : ''}" style="--accent:${p.accent};--soft:${p.soft}">
+          <div class="card-art"><span class="card-pill">${uploaded ? 'Upload saved' : ready ? 'Work uploaded' : 'Coming soon'}</span><div class="card-number">${String(p.id).padStart(2, '0')}</div><div class="card-symbol">${p.symbol}</div></div>
+          <div class="card-content"><p class="member-label">Reporter ${String(p.id).padStart(2, '0')}</p><h3 class="member-name">${escapeHTML(p.name)}</h3><p class="member-topic">${escapeHTML(p.topic)}</p>
           <div class="card-actions">
             ${hasPresentation(p) ? `<button class="view-link" type="button" data-open="${p.id}">View presentation <span class="arrow-circle">↗</span></button>` : `<span class="pending-message">◷ Waiting for infographic</span>`}
-            <label class="upload-link">↑ ${hasPresentation(p) ? 'Replace file' : 'Upload infographic'}
+            <button class="edit-name-button" type="button" data-rename="${p.id}" aria-label="Edit name for ${escapeHTML(p.name)}">✎ Edit name</button>
+            <label class="upload-link ${uploaded ? 'upload-complete' : ''}">↑ ${uploaded ? 'Saved · Replace file' : hasPresentation(p) ? 'Replace file' : 'Upload infographic'}
               <input type="file" data-upload="${p.id}" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
             </label>
           </div></div>
@@ -489,7 +520,7 @@
         download.href = url;
         download.download = saved ? saved.fileName : '';
       }
-      viewerCounter.textContent = `Presenter ${p.id} of ${presenters.length} · ${presenters.filter(x => hasPresentation(x)).length} works currently uploaded`;
+      viewerCounter.textContent = `${p.name} · Reporter ${currentIndex + 1} of ${presenters.length} · ${presenters.filter(x => hasPresentation(x)).length} works uploaded`;
       const available = presenters.map((x, i) => hasPresentation(x) ? i : -1).filter(i => i >= 0);
       const pos = available.indexOf(currentIndex);
       document.getElementById('previousButton').disabled = pos <= 0;
@@ -511,6 +542,22 @@
     }
 
     gallery.addEventListener('click', event => {
+      const renameButton = event.target.closest('[data-rename]');
+      if (renameButton) {
+        const reporter = presenters.find(p => p.id === Number(renameButton.dataset.rename));
+        if (!reporter) return;
+        const updatedName = prompt('Enter the reporter’s name:', reporter.name);
+        if (updatedName === null) return;
+        const cleanName = updatedName.trim();
+        if (!cleanName) {
+          alert('Please enter a name. The reporter name cannot be empty.');
+          return;
+        }
+        reporter.name = cleanName.slice(0, 80);
+        saveCustomNames();
+        renderCards();
+        return;
+      }
       const button = event.target.closest('[data-open]');
       if (button) openPresentation(Number(button.dataset.open));
     });
@@ -537,7 +584,7 @@
         if (oldUrl) URL.revokeObjectURL(oldUrl);
         objectUrls.delete(presenterId);
         renderCards();
-        alert('Infographic uploaded for Presenter ' + String(presenterId).padStart(2, '0') + '. It is saved in this browser.');
+        alert('Infographic uploaded for ' + presenters.find(p => p.id === presenterId).name + '. It is saved in this browser.');
       } catch (error) {
         console.error(error);
         alert('Upload could not be saved. Check available browser storage and try again.');
