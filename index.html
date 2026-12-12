@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#17132d">
-  <meta name="description" content="Squad 3 Reporter — a colorful digital exhibition of eleven infographic presenters.">
+  <meta name="description" content="Squad 3 Reporter — a growing digital exhibition of reporters and projects.">
   <title>SQUAD 3 — REPORTER | Infographic Exhibition</title>
   <style>
     :root {
@@ -152,6 +152,40 @@
       animation: float 12s ease-in-out infinite reverse;
     }
 
+    .hero-particles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .hero-particles i {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 0 14px rgba(255,255,255,.65);
+      opacity: .0;
+      animation: particleDrift var(--duration) ease-in-out var(--delay) infinite;
+    }
+
+    .hero-particles i:nth-child(1) { --x:8%; --y:22%; --size:4px; --duration:8s; --delay:-2s; }
+    .hero-particles i:nth-child(2) { --x:17%; --y:72%; --size:3px; --duration:10s; --delay:-6s; }
+    .hero-particles i:nth-child(3) { --x:29%; --y:16%; --size:5px; --duration:9s; --delay:-4s; }
+    .hero-particles i:nth-child(4) { --x:42%; --y:82%; --size:3px; --duration:11s; --delay:-1s; }
+    .hero-particles i:nth-child(5) { --x:55%; --y:27%; --size:4px; --duration:9s; --delay:-7s; }
+    .hero-particles i:nth-child(6) { --x:68%; --y:68%; --size:3px; --duration:12s; --delay:-3s; }
+    .hero-particles i:nth-child(7) { --x:79%; --y:18%; --size:5px; --duration:10s; --delay:-5s; }
+    .hero-particles i:nth-child(8) { --x:91%; --y:77%; --size:3px; --duration:8s; --delay:-2s; }
+    .hero-particles i:nth-child(9) { --x:5%; --y:49%; --size:2px; --duration:13s; --delay:-8s; }
+    .hero-particles i:nth-child(10) { --x:36%; --y:52%; --size:2px; --duration:10s; --delay:-3s; }
+    .hero-particles i:nth-child(11) { --x:73%; --y:43%; --size:2px; --duration:12s; --delay:-6s; }
+    .hero-particles i:nth-child(12) { --x:96%; --y:35%; --size:4px; --duration:9s; --delay:-4s; }
+
     .hero-inner {
       width: min(1240px, 100%);
       margin: auto;
@@ -205,6 +239,14 @@
       color: #fff;
       text-shadow: 5px 7px 0 rgba(20,12,47,.22);
     }
+
+    .hero-inner > div:first-child > * {
+      animation: heroRise .75s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .hero-inner > div:first-child > *:nth-child(2) { animation-delay: .08s; }
+    .hero-inner > div:first-child > *:nth-child(3) { animation-delay: .16s; }
+    .hero-inner > div:first-child > *:nth-child(4) { animation-delay: .24s; }
+    .hero-art { animation: heroArtEnter .9s .18s cubic-bezier(.2,.75,.25,1) both; }
 
     .hero-copy {
       max-width: 600px;
@@ -539,7 +581,10 @@
     .member-card {
       --accent: #8057f5;
       --soft: #eee8ff;
+      --glow: color-mix(in srgb, var(--accent) 26%, transparent);
       position: relative;
+      transform-style: preserve-3d;
+      perspective: 900px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -548,7 +593,7 @@
       border-radius: var(--radius);
       background: white;
       box-shadow: 0 12px 30px rgba(35,20,78,.055);
-      transition: transform .28s, box-shadow .28s, border-color .28s;
+      transition: transform .42s cubic-bezier(.2,.75,.25,1), box-shadow .42s, border-color .32s;
       opacity: 0;
       transform: translateY(22px);
     }
@@ -556,45 +601,96 @@
     .member-card.visible {
       opacity: 1;
       transform: translateY(0);
+      animation: cardReveal .62s cubic-bezier(.2,.75,.25,1) both;
+      animation-delay: var(--reveal-delay, 0ms);
     }
 
     .member-card:hover {
-      transform: translateY(-8px) rotate(-.35deg);
-      box-shadow: 0 25px 48px rgba(35,20,78,.13);
+      transform: translateY(-10px) rotateX(1.2deg) rotateY(-1.2deg);
+      box-shadow: 0 28px 58px var(--glow), 0 10px 24px rgba(35,20,78,.09);
       border-color: var(--accent);
     }
+
+    .member-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, transparent 18%, var(--accent), transparent 72%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s;
+    }
+
+    .member-card:hover::after { opacity: .85; }
+    .member-card:hover .card-number { text-shadow: 0 5px 24px var(--glow); transform: translateY(-2px); }
+    .member-card:hover .card-symbol { animation: symbolPop .65s cubic-bezier(.2,.8,.2,1); }
 
     .card-art {
       min-height: 145px;
       position: relative;
       overflow: hidden;
+      isolation: isolate;
       padding: 20px;
-      background: var(--soft);
+      background: linear-gradient(132deg, var(--soft) 0%, color-mix(in srgb, var(--accent) 17%, white) 55%, var(--soft) 100%);
     }
 
     .card-art::before, .card-art::after {
       content: "";
       position: absolute;
       border-radius: 50%;
-      background: var(--accent);
-      opacity: .23;
+      pointer-events: none;
     }
 
     .card-art::before {
-      width: 180px;
-      height: 180px;
-      right: -40px;
-      top: -72px;
+      width: 190px;
+      height: 190px;
+      right: -42px;
+      top: -82px;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--accent) 35%, white), color-mix(in srgb, var(--accent) 8%, transparent) 68%, transparent 70%);
+      opacity: .9;
+      animation: orbFloat 8s ease-in-out infinite;
     }
 
     .card-art::after {
-      width: 105px;
-      height: 105px;
-      right: 76px;
-      bottom: -69px;
-      border: 15px solid var(--accent);
+      width: 104px;
+      height: 104px;
+      right: 72px;
+      bottom: -75px;
+      border: 12px solid color-mix(in srgb, var(--accent) 72%, white);
       background: transparent;
+      opacity: .68;
+      animation: ringDrift 11s linear infinite;
+    }
+
+    .card-art .art-shine {
+      position: absolute;
+      z-index: 0;
+      inset: -55% auto -55% -45%;
+      width: 35%;
+      transform: rotate(24deg);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
       opacity: .7;
+      pointer-events: none;
+      animation: cardShine 6.5s ease-in-out infinite;
+    }
+
+    .card-art .art-orbit {
+      position: absolute;
+      z-index: 0;
+      width: 245px;
+      height: 245px;
+      right: -76px;
+      top: -110px;
+      border: 1px dashed color-mix(in srgb, var(--accent) 48%, transparent);
+      border-radius: 50%;
+      animation: ringDrift 22s linear infinite reverse;
+      pointer-events: none;
     }
 
     .card-number {
@@ -605,6 +701,7 @@
       font-weight: 1000;
       letter-spacing: -.1em;
       color: var(--accent);
+      transition: transform .35s, text-shadow .35s;
     }
 
     .card-pill {
@@ -629,6 +726,8 @@
       z-index: 1;
       font-size: 2rem;
       transform: rotate(10deg);
+      transition: transform .35s;
+      animation: symbolIdle 4s ease-in-out infinite;
     }
 
     .card-content {
@@ -708,11 +807,11 @@
       border-color: var(--orange);
     }
 
-    .pending-card .card-art { background: #fff0df; }
-    .pending-card .card-number { color: #e99a54; }
-    .pending-card .member-label { color: #d27d35; }
-    .pending-card .card-pill { background: #fff3e4; color: #a96324; }
-    .pending-card .arrow-circle { background: #e9a25f; }
+    .pending-card .card-art { background: linear-gradient(132deg, var(--soft), color-mix(in srgb, var(--accent) 13%, white)); }
+    .pending-card .card-number, .pending-card .member-label { color: var(--accent); }
+    .pending-card .card-pill { background: rgba(255,255,255,.88); color: var(--accent); }
+    .pending-card .arrow-circle { background: var(--accent); }
+    .pending-card .pending-message { color: color-mix(in srgb, var(--accent) 80%, #333); }
 
     .pending-message {
       display: inline-flex;
@@ -898,7 +997,11 @@
 
     .viewer.open {
       display: flex;
-      animation: fadein .2s ease both;
+      animation: fadein .24s ease both;
+    }
+
+    .viewer.open .viewer-frame-wrap {
+      animation: viewerPop .32s cubic-bezier(.2,.75,.25,1) both;
     }
 
     .viewer-top {
@@ -998,6 +1101,48 @@
       opacity: .3;
       cursor: not-allowed;
     }
+
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes heroArtEnter {
+      from { opacity: 0; filter: blur(5px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+
+    @keyframes particleDrift {
+      0%,100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(.7); }
+      25%,75% { opacity: .58; }
+      50% { opacity: .9; transform: translate3d(12px, -24px, 0) scale(1.25); }
+    }
+
+    @keyframes viewerPop {
+      from { opacity: .65; transform: translateY(12px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardReveal {
+      0% { opacity: 0; translate: 0 30px; filter: blur(5px); }
+      70% { opacity: 1; filter: blur(0); }
+      100% { opacity: 1; translate: 0 0; filter: blur(0); }
+    }
+
+    @keyframes cardShine {
+      0%, 58% { left: -48%; opacity: 0; }
+      65% { opacity: .72; }
+      82%, 100% { left: 125%; opacity: 0; }
+    }
+
+    @keyframes orbFloat {
+      0%,100% { transform: translate3d(0,0,0) scale(1); }
+      50% { transform: translate3d(-13px,10px,0) scale(1.06); }
+    }
+
+    @keyframes ringDrift { to { transform: rotate(360deg); } }
+    @keyframes symbolIdle { 0%,100% { transform: rotate(10deg) translateY(0); } 50% { transform: rotate(-3deg) translateY(-4px); } }
+    @keyframes symbolPop { 0% { transform: scale(.7) rotate(-18deg); } 65% { transform: scale(1.28) rotate(18deg); } 100% { transform: scale(1) rotate(10deg); } }
 
     @keyframes float {
       0%,100% { transform: translateY(0) translateX(0); }
@@ -1102,13 +1247,106 @@
         transition-duration: .01ms !important;
       }
     }
+
+    /* CINEMATIC MOTION UPGRADE */
+    .scroll-progress{position:fixed;top:0;left:0;height:4px;width:100%;z-index:1000;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#5bd8e8,#ffd95a,#ff70b7,#8057f5);box-shadow:0 0 16px rgba(128,87,245,.55);pointer-events:none}
+    .motion-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:999;pointer-events:none}
+    .hero:before{will-change:transform}
+    .hero h1 .squad,.hero h1 .reporter{animation:headlineFloat 5s ease-in-out infinite}
+    .hero h1 .reporter{animation-delay:-2.5s}
+    .eyebrow{animation:badgeGlow 3s ease-in-out infinite}
+    .btn-primary{position:relative;isolation:isolate;overflow:hidden}
+    .btn-primary:after{content:"";position:absolute;inset:-80% auto -80% -45%;width:35%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:buttonSweep 4.5s ease-in-out infinite;z-index:-1}
+    .member-card{--mx:50%;--my:50%;background:linear-gradient(145deg,#fff,rgba(255,255,255,.96));}
+    .member-card:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.95),transparent 65%);transition:opacity .25s}
+    .member-card:hover:before{opacity:.5}
+    .card-art,.card-content{position:relative;z-index:1}
+    .section-intro,.stats,.toolbar,.about-inner{opacity:0;transform:translateY(22px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.75,.25,1)}
+    .section-intro.motion-in,.stats.motion-in,.toolbar.motion-in,.about-inner.motion-in{opacity:1;transform:translateY(0)}
+    .viewer.open .viewer-frame-wrap{animation:viewerCinematic .55s cubic-bezier(.16,1,.3,1) both}
+    @keyframes headlineFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes badgeGlow{0%,100%{box-shadow:0 0 0 rgba(255,217,90,0)}50%{box-shadow:0 0 25px rgba(255,217,90,.18)}}
+    @keyframes buttonSweep{0%,55%{left:-50%;opacity:0}65%{opacity:1}85%,100%{left:130%;opacity:0}}
+    @keyframes viewerCinematic{from{opacity:0;transform:translateY(28px) scale(.965);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @media(prefers-reduced-motion:reduce){.scroll-progress,.motion-canvas{display:none}.section-intro,.stats,.toolbar,.about-inner{opacity:1;transform:none;transition:none}}
+
+
+    [hidden]{display:none!important}
+    .admin-nav{border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:9px 14px;background:rgba(255,255,255,.12);color:#fff;font-weight:850;cursor:pointer;transition:background .2s,transform .2s}
+    .admin-nav:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+    .app-notice{width:min(1240px,calc(100% - 44px));margin:18px auto 0;padding:13px 17px;border-radius:15px;background:#f1edff;color:#4d348d;border:1px solid #ddd2ff;font-size:.9rem;font-weight:750}
+    .app-notice[data-kind="error"]{background:#fff0ee;color:#963b31;border-color:#ffd2cb}
+    .app-notice[data-kind="success"]{background:#eaf8ee;color:#226a39;border-color:#c8ebd1}
+    .project-chip-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+    .project-chip{border:1px solid var(--line);border-radius:999px;background:#fff;padding:7px 10px;color:var(--ink);font-size:.73rem;font-weight:850;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+    .project-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+    .no-projects{margin-top:12px;color:var(--muted);font-size:.78rem;font-weight:700}
+    .card-actions{justify-content:flex-start}
+    .admin-console{padding:55px 22px 75px;background:#f6f3ff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .admin-shell{width:min(1240px,100%);margin:auto;background:#fff;border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,42px);box-shadow:var(--shadow)}
+    .admin-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap}
+    .admin-heading h2{margin:0;font-size:clamp(2rem,4vw,3.3rem);line-height:1.02;letter-spacing:-.06em}
+    .admin-subtitle,.admin-pane-heading p{color:var(--muted);margin:10px 0 0}
+    .admin-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .admin-badge{padding:8px 12px;border-radius:999px;background:#eaf8ee;color:#267442;font-size:.76rem;font-weight:900}
+    .admin-primary,.admin-secondary,.admin-danger{border:0;border-radius:12px;padding:11px 15px;font-weight:900;cursor:pointer}
+    .admin-primary{background:var(--purple);color:#fff;box-shadow:0 8px 22px rgba(128,87,245,.2)}
+    .admin-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .admin-secondary{background:#f2effb;color:#54418a;border:1px solid #e3dcf4}
+    .admin-danger{background:#fff0ee;color:#a43f35;border:1px solid #ffd7d1}
+    .admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:25px 0}
+    .admin-summary>div{display:flex;align-items:baseline;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fcfbff}
+    .admin-summary strong{font-size:1.8rem;letter-spacing:-.06em}
+    .admin-summary span{color:var(--muted);font-size:.82rem;font-weight:800}
+    .admin-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:23px}
+    .admin-tab{border:0;border-bottom:3px solid transparent;background:transparent;padding:13px 15px;color:var(--muted);font-weight:900;cursor:pointer}
+    .admin-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+    .admin-pane-heading h3,.admin-list-heading h3{margin:0;font-size:1.16rem}
+    .admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0 30px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fdfcff}
+    .admin-form label,.login-card label{display:grid;gap:7px;color:#4e4865;font-size:.81rem;font-weight:850}
+    .admin-form input,.admin-form select,.admin-form textarea,.login-card input{width:100%;min-width:0;border:1px solid #ded9ea;border-radius:11px;padding:11px 12px;color:var(--ink);background:white;outline:none}
+    .admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus,.login-card input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(128,87,245,.12)}
+    .admin-form small{font-size:.72rem;color:var(--muted);font-weight:600}
+    .wide-field{grid-column:1/-1}
+    .admin-form-actions{display:flex;gap:9px;align-items:center}
+    .admin-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 12px}
+    .admin-list-heading span{font-size:.77rem;color:var(--muted);font-weight:750}
+    .admin-table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:15px}
+    .admin-table{width:100%;border-collapse:collapse;min-width:680px;text-align:left}
+    .admin-table th,.admin-table td{padding:12px 13px;border-bottom:1px solid var(--line);font-size:.8rem;vertical-align:middle}
+    .admin-table th{background:#f8f6fd;color:#6f6887;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+    .admin-table tr:last-child td{border-bottom:0}
+    .admin-table td:first-child{font-weight:850}
+    .table-muted{color:var(--muted);font-size:.73rem;font-weight:650}
+    .table-status{display:inline-flex;padding:5px 8px;border-radius:999px;background:#eaf8ee;color:#267442;font-size:.68rem;font-weight:900}
+    .table-status.archived{background:#fff0ee;color:#a43f35}
+    .table-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .table-actions button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 8px;font-size:.7rem;font-weight:850;cursor:pointer}
+    .table-actions button:hover{border-color:var(--purple);color:var(--purple)}
+    .table-actions .delete-row{color:#a43f35}
+    .admin-feedback{min-height:1.3em;margin:12px 0 0;color:#4f4380;font-size:.82rem;font-weight:750}
+    .admin-login-dialog{width:min(460px,calc(100% - 28px));padding:0;border:0;border-radius:24px;box-shadow:0 25px 90px rgba(22,14,49,.35)}
+    .admin-login-dialog::backdrop{background:rgba(20,14,43,.66);backdrop-filter:blur(5px)}
+    .login-card{position:relative;padding:clamp(23px,5vw,38px);display:grid;gap:14px}
+    .login-card h2{margin:0;font-size:2rem;letter-spacing:-.06em;line-height:1.05}
+    .login-card>p:not(.section-kicker):not(.login-feedback){margin:0;color:var(--muted);font-size:.88rem}
+    .login-card .section-kicker{margin:0}
+    .dialog-close{position:absolute;right:15px;top:12px;border:0;background:transparent;font-size:1.8rem;color:var(--muted);cursor:pointer}
+    .login-submit{margin-top:5px;padding:13px}
+    .login-feedback{min-height:1.2em;margin:0;color:#a43f35;font-size:.8rem;font-weight:750}
+    @media(max-width:760px){.topbar nav{gap:10px}.topbar nav a:not(.nav-cta){display:none}.admin-nav{padding:8px 10px;font-size:.75rem}.admin-summary{grid-template-columns:1fr}.admin-summary>div{justify-content:space-between}.admin-form{grid-template-columns:1fr}.wide-field{grid-column:auto}.admin-heading-actions{width:100%}.admin-heading-actions>*{flex:1;text-align:center}.project-chip-list{gap:6px}}
+    @media(prefers-reduced-motion:reduce){.project-chip,.admin-primary,.admin-nav{transition:none}}
+
   </style>
 </head>
 
 <body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <canvas class="motion-canvas" id="motionCanvas" aria-hidden="true"></canvas>
   <div class="noise" aria-hidden="true"></div>
 
   <header class="hero" id="top">
+    <div class="hero-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="topbar">
       <a class="brand" href="#top" aria-label="Squad 3 Reporter home">
         <span class="brand-mark">S3</span>
@@ -1119,6 +1357,7 @@
         <a href="#exhibition">The Exhibition</a>
         <a href="#about">About</a>
         <a class="nav-cta" href="#exhibition">Explore Works ↗</a>
+        <button class="admin-nav" id="adminOpenBtn" type="button">Admin Login</button>
       </nav>
     </div>
 
@@ -1132,8 +1371,8 @@
         </h1>
 
         <p class="hero-copy">
-          Eleven voices. Eleven perspectives. One creative space.
-          Explore our infographic presentations and discover the ideas each member wants to share.
+          A growing collection of voices, perspectives, and creative work.
+          Explore reporter profiles and the projects each member wants to share.
         </p>
 
         <div class="hero-actions">
@@ -1146,7 +1385,7 @@
         <div class="orbit"></div>
         <div class="art-card">
           <div class="mini-label">SQUAD 03 · CREATIVE SHOWCASE</div>
-          <div class="mini-number">11</div>
+          <div class="mini-number">S3</div>
           <div class="mini-title">MINDS.<br>IDEAS.<br>INFOGRAPHICS.</div>
           <div class="art-star">✳</div>
         </div>
@@ -1173,6 +1412,8 @@
     </div>
   </div>
 
+  <div class="app-notice" id="appNotice" role="status" aria-live="polite" hidden></div>
+
   <main>
     <section id="exhibition" aria-labelledby="exhibition-title">
       <div class="section-intro">
@@ -1182,32 +1423,31 @@
         </div>
 
         <p class="section-note">
-          Choose a reporter to open their individual work.
-          You can also edit each reporter’s displayed name.
+          Choose a reporter to explore their projects. Each profile can contain multiple works.
         </p>
       </div>
 
       <div class="stats" aria-live="polite">
         <div class="stat">
           <span class="stat-dot"></span>
-          <strong id="loadedCount">6</strong> works uploaded
+          <strong id="loadedCount">0</strong> projects uploaded
         </div>
 
         <div class="stat pending">
           <span class="stat-dot"></span>
-          <strong id="pendingCount">5</strong> presentations coming
+          <strong id="pendingCount">11</strong> reporters without projects
         </div>
 
         <div class="stat">
-          <strong>11</strong> presenters in Squad 3
+          <strong id="reporterCount">11</strong> reporters in Squad 3
         </div>
       </div>
 
       <div class="toolbar">
         <div class="filters" role="group" aria-label="Filter reporters">
-          <button class="filter active" data-filter="all">All 11</button>
-          <button class="filter" data-filter="ready">Uploaded works</button>
-          <button class="filter" data-filter="pending">Coming soon</button>
+          <button class="filter active" data-filter="all">All reporters</button>
+          <button class="filter" data-filter="ready">Has projects</button>
+          <button class="filter" data-filter="pending">No projects yet</button>
         </div>
 
         <label class="search">
@@ -1223,7 +1463,7 @@
     <section class="about-band" id="about">
       <div class="about-inner">
         <p class="section-kicker" style="color:var(--pink)">A shared creative space · 02</p>
-        <h2>One squad.<br>Eleven perspectives.</h2>
+        <h2>One squad.<br>Many perspectives.</h2>
         <p>
           This digital exhibition brings the work of Squad 3 Reporter together in one place.
           Each presenter has an individual viewing space so the audience can focus on one infographic at a time.
@@ -1232,13 +1472,80 @@
 
         <div class="about-chips">
           <span>BIT-CT 1-A2</span>
-          <span>11 Presenters</span>
+          <span>A growing collection</span>
           <span>Infographic Showcase</span>
           <span>Made to Explore</span>
         </div>
       </div>
     </section>
   </main>
+
+
+  <section class="admin-console" id="adminConsole" hidden aria-labelledby="adminTitle">
+    <div class="admin-shell">
+      <div class="admin-heading">
+        <div>
+          <p class="section-kicker">Private workspace · Administrator</p>
+          <h2 id="adminTitle">Exhibition manager<span style="color:var(--purple)">.</span></h2>
+          <p class="admin-subtitle">Manage reporters and their projects. Changes are saved to the connected database.</p>
+        </div>
+        <div class="admin-heading-actions">
+          <span class="admin-badge" id="adminIdentity">Authenticated administrator</span>
+          <button class="admin-secondary" id="refreshDataBtn" type="button">↻ Refresh</button>
+          <button class="admin-danger" id="signOutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+      <div class="admin-summary" aria-live="polite">
+        <div><strong id="adminReporterTotal">0</strong><span>Reporters</span></div>
+        <div><strong id="adminProjectTotal">0</strong><span>Projects</span></div>
+        <div><strong id="adminArchivedTotal">0</strong><span>Archived</span></div>
+      </div>
+      <div class="admin-tabs" role="tablist" aria-label="Manage exhibition">
+        <button class="admin-tab active" type="button" role="tab" aria-selected="true" data-admin-tab="reporters">Manage reporters</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="projects">Manage projects</button>
+      </div>
+      <div class="admin-pane" id="adminReporterPane">
+        <div class="admin-pane-heading"><div><h3>Reporter details</h3><p>Add a new member or update an existing profile.</p></div></div>
+        <form id="reporterForm" class="admin-form">
+          <input type="hidden" id="editingReporterId">
+          <label>Reporter name<input id="reporterName" maxlength="80" required placeholder="Enter reporter name"></label>
+          <label>Short introduction<textarea id="reporterBio" maxlength="400" rows="2" placeholder="A short introduction (optional)"></textarea></label>
+          <label>Display order<input id="reporterOrder" type="number" min="1" max="9999" value="12" required></label>
+          <div class="admin-form-actions"><button class="admin-primary" id="saveReporterBtn" type="submit">＋ Add reporter</button><button class="admin-secondary" id="cancelReporterEdit" type="button" hidden>Cancel edit</button></div>
+        </form>
+        <div class="admin-list-heading"><h3>All reporters</h3><span>Active and archived</span></div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Reporter</th><th>Projects</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminReporterRows"></tbody></table></div>
+      </div>
+      <div class="admin-pane" id="adminProjectPane" hidden>
+        <div class="admin-pane-heading"><div><h3>Project details</h3><p>Each reporter can have multiple projects. Upload a new file or replace an existing one.</p></div></div>
+        <form id="projectForm" class="admin-form">
+          <input type="hidden" id="editingProjectId">
+          <label>Reporter<select id="projectReporter" required></select></label>
+          <label>Project title<input id="projectTitle" maxlength="120" required placeholder="e.g. Digital Literacy"></label>
+          <label>Topic / subject<input id="projectTopic" maxlength="120" placeholder="e.g. The 3 Essential Questions"></label>
+          <label class="wide-field">Description<textarea id="projectDescription" maxlength="1200" rows="3" placeholder="What is this project about?"></textarea></label>
+          <label class="wide-field">Project file<input id="projectFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.html,.htm,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/png,image/jpeg,image/webp,text/html"><small>PDF, Word, PowerPoint, images, or HTML · up to 50 MB. HTML previews run in an isolated sandbox.</small></label>
+          <div class="admin-form-actions wide-field"><button class="admin-primary" id="saveProjectBtn" type="submit">＋ Add project</button><button class="admin-secondary" id="cancelProjectEdit" type="button" hidden>Cancel edit</button></div>
+        </form>
+        <div class="admin-list-heading"><h3>All projects</h3><span>Active and archived</span></div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Project</th><th>Reporter</th><th>File</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminProjectRows"></tbody></table></div>
+      </div>
+      <p class="admin-feedback" id="adminFeedback" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <dialog class="admin-login-dialog" id="adminLoginDialog" aria-labelledby="adminLoginTitle">
+    <form id="adminLoginForm" class="login-card">
+      <button class="dialog-close" id="closeLoginBtn" type="button" aria-label="Close">×</button>
+      <p class="section-kicker">Restricted access</p>
+      <h2 id="adminLoginTitle">Administrator login<span style="color:var(--purple)">.</span></h2>
+      <p>Sign in with the administrator account that has been authorized in Supabase.</p>
+      <label>Email<input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+      <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+      <button class="admin-primary login-submit" id="loginSubmitBtn" type="submit">Sign in securely</button>
+      <p class="login-feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
 
   <footer>
     <strong>SQUAD 3 — REPORTER</strong> · Digital Infographic Exhibition<br>
@@ -1268,7 +1575,7 @@
     </div>
 
     <div class="viewer-frame-wrap" id="frameWrap">
-      <iframe class="viewer-frame" id="viewerFrame" title="Individual infographic presentation"></iframe>
+      <iframe class="viewer-frame" id="viewerFrame" title="Individual project presentation" sandbox="allow-scripts allow-same-origin allow-downloads" referrerpolicy="no-referrer"></iframe>
 
       <div class="viewer-document" id="viewerDocument">
         <div class="viewer-document-inner">
@@ -1294,500 +1601,677 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    // REPORTER INFORMATION
-    const presenters = [
-      { id: 1, name: "Trazona", topic: "3 Essential Questions", file: "Trazona 3eq Portfolio.html", kind: "html", accent: "#8057f5", soft: "#eee8ff", symbol: "✦" },
-      { id: 2, name: "Bautisa", topic: " 3 Essential Questions", file: "BAUTISA_3-EQs (1).pdf", kind: "pdf", accent: "#df7b28", soft: "#fff0df", symbol: "✎" },
-      { id: 3, name: "Escorro, Quilina", topic: "3 Essential Questions", file: "ESCORRO_ Infographics 3 EQ's.pdf", kind: "pdf", accent: "#5a9d54", soft: "#e8f5dc", symbol: "✿" },
-      { id: 4, name: "Son · name to confirm", topic: "The 3 Essential Questions", file: "SON_INFO-1.pdf", kind: "pdf", accent: "#2879ce", soft: "#e3f1ff", symbol: "✧" },
-      { id: 5, name: "Velasco, Humphrey P.", topic: "Essential Questions", file: "VELASCO-3-EQs.pdf", kind: "pdf", accent: "#709b26", soft: "#eff6d8", symbol: "✳" },
-      { id: 6, name: "Ygonia", topic: "The 3 Essential Questions", file: "YGONIA_3_EQ_ (1).pdf", kind: "pdf", accent: "#8c55d9", soft: "#f0e7ff", symbol: "✦" },
-      { id: 7, name: "Reporter 07", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 8, name: "Reporter 08", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 9, name: "Reporter 09", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 10, name: "Reporter 10", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" },
-      { id: 11, name: "Reporter 11", topic: "Infographic not uploaded yet", file: "", accent: "#e99a54", soft: "#fff0df", symbol: "＋" }
-    ];
+    "use strict";
 
-    // SUPABASE CONFIGURATION
-    // IMPORTANT: Use the project URL, NOT the /rest/v1/ endpoint.
+    // ------------------------------------------------------------
+    // SQUAD 3 REPORTER — DATA-DRIVEN EXHIBITION
+    // Public project key only. All write permissions are enforced by RLS.
+    // ------------------------------------------------------------
     const SUPABASE_URL = "https://hmjbincrmjaltzrtolwq.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_X2xq81h_Z7AvnacMs322LA_x2hCB2vV";
-
+    const REPORTERS_TABLE = "squad3_reporters";
+    const PROJECTS_TABLE = "squad3_projects";
+    const ADMINS_TABLE = "squad3_admins";
     const STORAGE_BUCKET = "reporter-files";
-    const TABLE_NAME = "reporter_infographics";
+    const EXHIBITION_CACHE_KEY = "squad3_exhibition_cache_v1";
+    const MAX_FILE_SIZE = 50 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = new Set(["pdf", "doc", "docx", "ppt", "pptx", "png", "jpg", "jpeg", "webp", "html", "htm"]);
+    const MIME_BY_EXTENSION = {
+      pdf: "application/pdf", doc: "application/msword",
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ppt: "application/vnd.ms-powerpoint",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp",
+      html: "text/html", htm: "text/html"
+    };
+    // These source files ship inside legacy_assets/ and are mapped explicitly; no
+    // database-provided filename can escape that directory or become a local path.
+    const LEGACY_ASSETS = new Set([
+      "Trazona 3eq Portfolio.html", "BAUTISA_3-EQs (1).pdf",
+      "ESCORRO_ Infographics 3 EQ's.pdf", "SON_INFO-1.pdf",
+      "VELASCO-3-EQs.pdf", "YGONIA_3_EQ_ (1).pdf"
+    ]);
+    const PALETTE = [
+      ["#8057f5", "#eee8ff", "✦"], ["#df7b28", "#fff0df", "✎"], ["#419b78", "#e5f5ed", "✿"],
+      ["#2879ce", "#e3f1ff", "✧"], ["#709b26", "#eff6d8", "✳"], ["#a653cf", "#f4e8ff", "✦"],
+      ["#d95778", "#ffebf0", "✧"], ["#16a6a6", "#e1f7f5", "✳"], ["#6476d9", "#e9ecff", "✦"],
+      ["#c58a35", "#fff4dc", "✎"], ["#64748b", "#edf1f5", "✧"]
+    ];
+    const SEED_REPORTERS = [
+      [1, "Trazona"], [2, "Bautisa"], [3, "Escorro, Quilina"], [4, "Son · name to confirm"],
+      [5, "Velasco, Humphrey P."], [6, "Ygonia"], [7, "Reporter 07"], [8, "Reporter 08"],
+      [9, "Reporter 09"], [10, "Reporter 10"], [11, "Reporter 11"]
+    ];
+    const SEED_PROJECTS_PREVIEW = [
+      ["legacy-preview-1", 1, "Technical Communication Portfolio", "Portfolio", "Trazona 3eq Portfolio.html"],
+      ["legacy-preview-2", 2, "Finals Reflection · 3 Essential Questions", "The 3 Essential Questions", "BAUTISA_3-EQs (1).pdf"],
+      ["legacy-preview-3", 3, "3 Essential Questions", "The 3 Essential Questions", "ESCORRO_ Infographics 3 EQ's.pdf"],
+      ["legacy-preview-4", 4, "The 3 Essential Questions", "The 3 Essential Questions", "SON_INFO-1.pdf"],
+      ["legacy-preview-5", 5, "Essential Questions", "The 3 Essential Questions", "VELASCO-3-EQs.pdf"],
+      ["legacy-preview-6", 6, "The 3 Essential Questions", "The 3 Essential Questions", "YGONIA_3_EQ_ (1).pdf"]
+    ].map(([id, reporter_id, title, topic, file_name]) => ({
+      id, reporter_id, title, topic, description: "Bundled original project file.",
+      file_path: null, file_name, is_archived: false
+    }));
 
-    const supabaseConfigured =
-      SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("PASTE_YOUR") &&
+    const supabaseConfigured = SUPABASE_URL.startsWith("https://") &&
       SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") &&
-      !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR");
-
-    const supabaseClient = supabaseConfigured && window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      Boolean(window.supabase && typeof window.supabase.createClient === "function");
+    const supabaseClient = supabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
       : null;
 
-    // LOCAL STORAGE
-    const NAME_STORAGE_KEY = "squad3_reporter_names_v1";
-    const DB_NAME = "squad3_infographic_uploads";
-    const DB_VERSION = 1;
-    const STORE_NAME = "presenterFiles";
-
-    const uploadedFiles = new Map();
-    const remoteUploads = new Map();
-    const remoteRecords = new Map();
-    const objectUrls = new Map();
-
-    const allowedExtensions = ["pdf", "doc", "docx", "ppt", "pptx"];
-
+    let reporters = SEED_REPORTERS.map(([id, name], index) => ({
+      id, name, bio: "", display_order: index + 1, is_archived: false
+    }));
+    let projects = SEED_PROJECTS_PREVIEW.slice();
+    let currentSession = null;
+    let isAdmin = false;
     let backendReady = false;
-    let backendError = false;
-
-    function loadCustomNames() {
-      try {
-        const savedNames = JSON.parse(localStorage.getItem(NAME_STORAGE_KEY) || "{}");
-
-        presenters.forEach(p => {
-          if (savedNames[p.id] && typeof savedNames[p.id] === "string") {
-            p.name = savedNames[p.id];
-          }
-        });
-      } catch (error) {
-        console.warn("Could not load cached reporter names:", error);
-      }
-    }
-
-    function saveCustomNames() {
-      try {
-        const names = Object.fromEntries(presenters.map(p => [p.id, p.name]));
-        localStorage.setItem(NAME_STORAGE_KEY, JSON.stringify(names));
-      } catch (error) {
-        console.warn("Could not cache reporter names:", error);
-      }
-    }
-
-    function openUploadDB() {
-      return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-        request.onupgradeneeded = () => {
-          const db = request.result;
-
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "presenterId" });
-          }
-        };
-
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    async function getSavedUploads() {
-      const db = await openUploadDB();
-
-      return new Promise((resolve, reject) => {
-        const request = db.transaction(STORE_NAME, "readonly")
-          .objectStore(STORE_NAME)
-          .getAll();
-
-        request.onsuccess = () => {
-          request.result.forEach(item => uploadedFiles.set(item.presenterId, item));
-          resolve();
-        };
-
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    async function saveUploadLocally(presenterId, file) {
-      const db = await openUploadDB();
-
-      return new Promise((resolve, reject) => {
-        const item = {
-          presenterId,
-          fileName: file.name,
-          fileType: file.type,
-          fileBlob: file,
-          updatedAt: Date.now()
-        };
-
-        const request = db.transaction(STORE_NAME, "readwrite")
-          .objectStore(STORE_NAME)
-          .put(item);
-
-        request.onsuccess = () => {
-          uploadedFiles.set(presenterId, item);
-          resolve(item);
-        };
-
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    function getUploadUrl(presenterId) {
-      const item = uploadedFiles.get(presenterId);
-
-      if (!item) return null;
-
-      if (!objectUrls.has(presenterId)) {
-        objectUrls.set(presenterId, URL.createObjectURL(item.fileBlob));
-      }
-
-      return objectUrls.get(presenterId);
-    }
-
-    function getRemoteUploadUrl(presenterId) {
-      const item = remoteUploads.get(presenterId);
-      return item ? item.publicUrl : null;
-    }
-
-    function hasPresentation(presenter) {
-      return remoteUploads.has(presenter.id) ||
-        uploadedFiles.has(presenter.id) ||
-        Boolean(presenter.file);
-    }
-
-    // SAVE REPORTER INFORMATION TO SUPABASE
-    async function saveRemoteReporterRecord(presenter, extra = {}) {
-      const previous = remoteRecords.get(presenter.id) || {};
-
-      const record = {
-        reporter_id: presenter.id,
-        reporter_name: presenter.name,
-        topic: presenter.topic,
-        file_name: previous.file_name || null,
-        file_path: previous.file_path || null,
-        updated_at: new Date().toISOString(),
-        ...extra
-      };
-
-      const { data, error } = await supabaseClient
-        .from(TABLE_NAME)
-        .upsert(record, { onConflict: "reporter_id" })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      remoteRecords.set(presenter.id, data);
-      return data;
-    }
-
-    // LOAD SHARED REPORTER DATA
-    async function loadSharedData() {
-      if (!supabaseClient) {
-        throw new Error("Supabase client could not be initialized. Check the CDN connection and configuration.");
-      }
-
-      const { data, error } = await supabaseClient
-        .from(TABLE_NAME)
-        .select("*");
-
-      if (error) throw error;
-
-      (data || []).forEach(record => {
-        const presenter = presenters.find(
-          p => p.id === Number(record.reporter_id)
-        );
-
-        if (!presenter) return;
-
-        if (record.reporter_name) presenter.name = record.reporter_name;
-        if (record.topic) presenter.topic = record.topic;
-
-        remoteRecords.set(presenter.id, record);
-
-        if (record.file_path) {
-          const { data: publicData } = supabaseClient
-            .storage
-            .from(STORAGE_BUCKET)
-            .getPublicUrl(record.file_path);
-
-          remoteUploads.set(presenter.id, {
-            fileName: record.file_name || "infographic",
-            filePath: record.file_path,
-            publicUrl: publicData.publicUrl
-          });
-        }
-      });
-
-      saveCustomNames();
-      backendReady = true;
-      backendError = false;
-    }
-
-    // UPLOAD FILE TO SUPABASE STORAGE
-    async function uploadSharedFile(presenterId, file) {
-      const presenter = presenters.find(p => p.id === presenterId);
-
-      if (!presenter) {
-        throw new Error("Reporter not found.");
-      }
-
-      const safeName = file.name
-        .normalize("NFKD")
-        .replace(/[^a-zA-Z0-9._-]+/g, "_")
-        .replace(/^\.+/, "")
-        .slice(-120);
-
-      const filePath =
-        `reporter-${presenterId}/${Date.now()}-${crypto.randomUUID()}-${safeName || "infographic"}`;
-
-      const { error: uploadError } = await supabaseClient
-        .storage
-        .from(STORAGE_BUCKET)
-        .upload(filePath, file, {
-          contentType: file.type || "application/octet-stream",
-          upsert: false
-        });
-
-      if (uploadError) throw uploadError;
-
-      const record = await saveRemoteReporterRecord(presenter, {
-        file_name: file.name,
-        file_path: filePath
-      });
-
-      const { data: publicData } = supabaseClient
-        .storage
-        .from(STORAGE_BUCKET)
-        .getPublicUrl(filePath);
-
-      remoteRecords.set(presenterId, record);
-
-      remoteUploads.set(presenterId, {
-        fileName: file.name,
-        filePath,
-        publicUrl: publicData.publicUrl
-      });
-    }
-
-    function ensureBackendReady() {
-      if (supabaseConfigured && (!backendReady || backendError)) {
-        alert(
-          "The shared database is not connected yet.\n\n" +
-          "Please refresh the website and check the Supabase connection."
-        );
-
-        return false;
-      }
-
-      return true;
-    }
-
-    if (!supabaseConfigured) {
-      loadCustomNames();
-    }
-
-    const gallery = document.getElementById("gallery");
-    const searchInput = document.getElementById("searchInput");
-    const emptyState = document.getElementById("emptyState");
-    const viewer = document.getElementById("viewer");
-    const viewerFrame = document.getElementById("viewerFrame");
-    const viewerTitle = document.getElementById("viewerTitle");
-    const openOriginal = document.getElementById("openOriginal");
-    const viewerCounter = document.getElementById("viewerCounter");
-
     let activeFilter = "all";
-    let currentIndex = 0;
+    let currentProjectId = null;
+    let lastViewerTrigger = null;
+    let editingReporterId = null;
+    let editingProjectId = null;
 
-    function safeFileUrl(file) {
-      return "./" + encodeURIComponent(file).replace(/'/g, "%27");
-    }
+    const el = (id) => document.getElementById(id);
+    const gallery = el("gallery");
+    const searchInput = el("searchInput");
+    const emptyState = el("emptyState");
+    const viewer = el("viewer");
+    const viewerFrame = el("viewerFrame");
+    const viewerTitle = el("viewerTitle");
+    const openOriginal = el("openOriginal");
+    const viewerCounter = el("viewerCounter");
+    const adminConsole = el("adminConsole");
+    const adminLoginDialog = el("adminLoginDialog");
 
     function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[char]));
     }
 
-    function observeCards() {
-      const cards = document.querySelectorAll(".member-card");
+    function setNotice(message, kind = "info") {
+      const notice = el("appNotice");
+      notice.textContent = message;
+      notice.dataset.kind = kind;
+      notice.hidden = !message;
+    }
 
-      if (!("IntersectionObserver" in window)) {
-        cards.forEach(card => card.classList.add("visible"));
-        return;
+    function persistExhibitionCache() {
+      try {
+        localStorage.setItem(EXHIBITION_CACHE_KEY, JSON.stringify({
+          reporters, projects, cached_at: new Date().toISOString()
+        }));
+      } catch (error) {
+        console.warn("Could not save the exhibition cache:", error);
       }
+    }
 
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: .08 });
+    function restoreExhibitionCache() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(EXHIBITION_CACHE_KEY) || "null");
+        if (!cached || !Array.isArray(cached.reporters) || !Array.isArray(cached.projects)) return false;
+        reporters = cached.reporters;
+        projects = cached.projects;
+        return true;
+      } catch (error) {
+        console.warn("Could not restore the exhibition cache:", error);
+        return false;
+      }
+    }
 
-      cards.forEach(card => observer.observe(card));
+    function setAdminFeedback(message, kind = "info") {
+      const feedback = el("adminFeedback");
+      feedback.textContent = message || "";
+      feedback.style.color = kind === "error" ? "#a43f35" : kind === "success" ? "#267442" : "#4f4380";
+    }
+
+    function setLoginFeedback(message) {
+      el("loginFeedback").textContent = message || "";
+    }
+
+    function activeReporters() {
+      return reporters.filter((reporter) => !reporter.is_archived)
+        .sort((a, b) => Number(a.display_order || 0) - Number(b.display_order || 0));
+    }
+
+    function reporterProjects(reporterId, includeArchived = false) {
+      return projects.filter((project) => Number(project.reporter_id) === Number(reporterId) &&
+        (includeArchived || !project.is_archived));
+    }
+
+    function projectFileUrl(project) {
+      if (!project) return null;
+      if (project.file_path) {
+        if (supabaseClient) {
+          const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(project.file_path);
+          return data?.publicUrl || null;
+        }
+        const encodedPath = project.file_path.split("/").map((part) => encodeURIComponent(part)).join("/");
+        return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodedPath}`;
+      }
+      if (!project.file_path && LEGACY_ASSETS.has(project.file_name)) {
+        return `./legacy_assets/${encodeURIComponent(project.file_name).replace(/'/g, "%27")}`;
+      }
+      return null;
+    }
+
+    function isProjectAvailable(project) {
+      return Boolean(project && (project.file_path || (!project.file_path && LEGACY_ASSETS.has(project.file_name))));
+    }
+
+    function updateStats() {
+      const availableReporters = activeReporters();
+      const visibleProjects = projects.filter((p) => !p.is_archived && isProjectAvailable(p));
+      const withoutProjects = availableReporters.filter((r) => reporterProjects(r.id).length === 0);
+      el("loadedCount").textContent = String(visibleProjects.length);
+      el("pendingCount").textContent = String(withoutProjects.length);
+      el("reporterCount").textContent = String(availableReporters.length);
     }
 
     function renderCards() {
       const term = searchInput.value.trim().toLowerCase();
-
-      const filtered = presenters.filter(p => {
-        const matchesFilter =
-          activeFilter === "all" ||
-          (activeFilter === "ready" ? hasPresentation(p) : !hasPresentation(p));
-
-        const matchesSearch =
-          (p.name + " " + p.topic + " " + String(p.id))
-            .toLowerCase()
-            .includes(term);
-
-        return matchesFilter && matchesSearch;
+      const availableReporters = activeReporters();
+      const filtered = availableReporters.filter((reporter) => {
+        const memberProjects = reporterProjects(reporter.id);
+        const hasProjects = memberProjects.length > 0;
+        const matchesFilter = activeFilter === "all" ||
+          (activeFilter === "ready" ? hasProjects : !hasProjects);
+        const searchable = [reporter.name, reporter.bio, reporter.id,
+          ...memberProjects.map((project) => `${project.title} ${project.topic || ""}`)].join(" ").toLowerCase();
+        return matchesFilter && searchable.includes(term);
       });
 
-      gallery.innerHTML = filtered.map(p => {
-        const ready = hasPresentation(p);
-
+      gallery.innerHTML = filtered.map((reporter, index) => {
+        const memberProjects = reporterProjects(reporter.id);
+        const [accent, soft, symbol] = PALETTE[index % PALETTE.length];
+        const projectMarkup = memberProjects.length
+          ? `<div class="project-chip-list" aria-label="${memberProjects.length} projects">${memberProjects.map((project) => `
+              <button class="project-chip" type="button" data-view-project="${escapeHTML(project.id)}" ${isProjectAvailable(project) ? "" : "disabled"}>
+                ${escapeHTML(project.title || "Untitled project")} ${isProjectAvailable(project) ? "↗" : "(file unavailable)"}
+              </button>`).join("")}</div>`
+          : `<p class="no-projects">◷ No projects published yet.</p>`;
         return `
-          <article class="member-card ${ready ? "" : "pending-card"}"
-            style="--accent:${p.accent};--soft:${p.soft}">
-
+          <article class="member-card ${memberProjects.length ? "" : "pending-card"}"
+            style="--accent:${accent};--soft:${soft};--reveal-delay:${Math.min(index, 6) * 65}ms">
             <div class="card-art">
-              <span class="card-pill">${ready ? "Work uploaded" : "Coming soon"}</span>
-              <div class="card-number">${String(p.id).padStart(2, "0")}</div>
-              <div class="card-symbol">${p.symbol}</div>
+              <span class="art-shine" aria-hidden="true"></span>
+              <span class="art-orbit" aria-hidden="true"></span>
+              <span class="card-pill">${memberProjects.length ? `${memberProjects.length} ${memberProjects.length === 1 ? "project" : "projects"}` : "No projects yet"}</span>
+              <div class="card-number">${String(reporter.display_order || index + 1).padStart(2, "0")}</div>
+              <div class="card-symbol">${symbol}</div>
             </div>
-
             <div class="card-content">
-              <p class="member-label">Reporter ${String(p.id).padStart(2, "0")}</p>
-              <h3 class="member-name">${escapeHTML(p.name)}</h3>
-              <p class="member-topic">${escapeHTML(p.topic)}</p>
-
-              <div class="card-actions">
-                ${
-                  hasPresentation(p)
-                    ? `<button class="view-link" type="button" data-open="${p.id}">
-                        View presentation <span class="arrow-circle">↗</span>
-                      </button>`
-                    : `<span class="pending-message">◷ Waiting for infographic</span>`
-                }
-
-                <button class="edit-name-button"
-                  type="button"
-                  data-rename="${p.id}"
-                  aria-label="Edit name for ${escapeHTML(p.name)}">
-                  ✎ Edit name
-                </button>
-
-                <label class="upload-link">
-                  ↑ ${hasPresentation(p) ? "Replace file" : "Upload infographic"}
-                  <input
-                    type="file"
-                    data-upload="${p.id}"
-                    accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
-                </label>
-              </div>
+              <p class="member-label">Reporter ${String(index + 1).padStart(2, "0")}</p>
+              <h3 class="member-name">${escapeHTML(reporter.name)}</h3>
+              <p class="member-topic">${escapeHTML(reporter.bio || "Explore this reporter’s projects and ideas.")}</p>
+              ${projectMarkup}
             </div>
-          </article>
-        `;
+          </article>`;
       }).join("");
 
       emptyState.style.display = filtered.length ? "none" : "block";
-
-      document.getElementById("loadedCount").textContent =
-        presenters.filter(p => hasPresentation(p)).length;
-
-      document.getElementById("pendingCount").textContent =
-        presenters.filter(p => !hasPresentation(p)).length;
-
+      updateStats();
       observeCards();
     }
 
-    function openPresentation(id) {
-      const index = presenters.findIndex(p => p.id === id);
+    function observeCards() {
+      const cards = document.querySelectorAll(".member-card");
+      if (!("IntersectionObserver" in window)) {
+        cards.forEach((card) => card.classList.add("visible"));
+        return;
+      }
+      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      }), { threshold: 0.08 });
+      cards.forEach((card) => observer.observe(card));
+    }
 
-      if (index < 0 || !hasPresentation(presenters[index])) return;
+    async function refreshAdminAccess() {
+      currentSession = null;
+      isAdmin = false;
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      currentSession = data.session;
+      if (currentSession?.user?.id) {
+        const { data: adminRow, error: adminError } = await supabaseClient
+          .from(ADMINS_TABLE).select("user_id").eq("user_id", currentSession.user.id).maybeSingle();
+        if (!adminError && adminRow) isAdmin = true;
+      }
+      updateAdminButton();
+      return isAdmin;
+    }
 
-      currentIndex = index;
-      showCurrentPresentation();
+    function updateAdminButton() {
+      const button = el("adminOpenBtn");
+      button.textContent = isAdmin ? "Admin Dashboard" : "Admin Login";
+      button.setAttribute("aria-label", isAdmin ? "Open administrator dashboard" : "Administrator login");
+    }
 
+    async function loadRemoteData() {
+      if (!supabaseClient) throw new Error("The Supabase client library did not load. Check your internet connection.");
+      const [reporterResult, projectResult] = await Promise.all([
+        supabaseClient.from(REPORTERS_TABLE).select("*").order("display_order", { ascending: true }),
+        supabaseClient.from(PROJECTS_TABLE).select("*").order("created_at", { ascending: false })
+      ]);
+      if (reporterResult.error) throw reporterResult.error;
+      if (projectResult.error) throw projectResult.error;
+      reporters = (reporterResult.data || []).map((r) => ({ ...r, id: Number(r.id) }));
+      projects = projectResult.data || [];
+      backendReady = true;
+      persistExhibitionCache();
+      renderCards();
+      if (isAdmin) renderAdmin();
+    }
+
+    function ensureAdmin() {
+      if (!isAdmin || !currentSession || !backendReady) {
+        setAdminFeedback("Administrator access and a live database connection are required for changes.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function showAdminConsole() {
+      if (!isAdmin) return;
+      adminConsole.hidden = false;
+      renderAdmin();
+      adminConsole.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function openAdminLogin() {
+      if (!supabaseClient || !backendReady) {
+        setNotice("The shared database is not ready. Run supabase_setup.sql and confirm that the Supabase project is reachable before signing in.", "error");
+        return;
+      }
+      setLoginFeedback("");
+      el("adminPassword").value = "";
+      if (typeof adminLoginDialog.showModal === "function") adminLoginDialog.showModal();
+      else adminLoginDialog.setAttribute("open", "open");
+    }
+
+    async function signInAdmin(event) {
+      event.preventDefault();
+      if (!supabaseClient || !backendReady) {
+        setLoginFeedback("The database is not ready yet.");
+        return;
+      }
+      const email = el("adminEmail").value.trim();
+      const password = el("adminPassword").value;
+      const submit = el("loginSubmitBtn");
+      submit.disabled = true;
+      submit.textContent = "Signing in…";
+      setLoginFeedback("");
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentSession = data.session;
+        await refreshAdminAccess();
+        if (!isAdmin) {
+          await supabaseClient.auth.signOut();
+          currentSession = null;
+          throw new Error("This account is not on the authorized administrator list. Ask the project owner to add it in squad3_admins.");
+        }
+        adminLoginDialog.close();
+        setNotice("Administrator access granted. You can now manage reporters and projects.", "success");
+        showAdminConsole();
+      } catch (error) {
+        console.error("Administrator sign-in failed:", error);
+        setLoginFeedback(error.message || "Sign-in failed. Check your credentials and administrator authorization.");
+      } finally {
+        submit.disabled = false;
+        submit.textContent = "Sign in securely";
+      }
+    }
+
+    async function signOutAdmin() {
+      if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) setAdminFeedback(error.message, "error");
+      }
+      currentSession = null;
+      isAdmin = false;
+      adminConsole.hidden = true;
+      updateAdminButton();
+      setNotice("You have signed out of the administrator dashboard.", "success");
+    }
+
+    function populateProjectReporterOptions(selectedId = null) {
+      const select = el("projectReporter");
+      const list = reporters.filter((r) => !r.is_archived || Number(r.id) === Number(selectedId))
+        .sort((a, b) => Number(a.display_order || 0) - Number(b.display_order || 0));
+      select.innerHTML = list.map((r) => `<option value="${escapeHTML(r.id)}">${escapeHTML(r.name)}${r.is_archived ? " (archived)" : ""}</option>`).join("");
+      if (selectedId !== null) select.value = String(selectedId);
+    }
+
+    function renderAdmin() {
+      if (!isAdmin) return;
+      el("adminReporterTotal").textContent = String(reporters.length);
+      el("adminProjectTotal").textContent = String(projects.length);
+      el("adminArchivedTotal").textContent = String(reporters.filter((r) => r.is_archived).length + projects.filter((p) => p.is_archived).length);
+      el("adminIdentity").textContent = currentSession?.user?.email || "Authenticated administrator";
+      el("adminReporterRows").innerHTML = reporters.slice().sort((a, b) => Number(a.display_order) - Number(b.display_order)).map((r) => {
+        const count = reporterProjects(r.id, true).length;
+        return `<tr>
+          <td>${escapeHTML(r.name)}<div class="table-muted">Order ${escapeHTML(r.display_order ?? "—")}</div></td>
+          <td>${count}</td>
+          <td><span class="table-status ${r.is_archived ? "archived" : ""}">${r.is_archived ? "Archived" : "Active"}</span></td>
+          <td><div class="table-actions">
+            <button type="button" data-edit-reporter="${escapeHTML(r.id)}">Edit</button>
+            <button type="button" data-toggle-reporter="${escapeHTML(r.id)}">${r.is_archived ? "Restore" : "Archive"}</button>
+            <button type="button" class="delete-row" data-delete-reporter="${escapeHTML(r.id)}">Delete</button>
+          </div></td></tr>`;
+      }).join("") || `<tr><td colspan="4">No reporters yet.</td></tr>`;
+
+      el("adminProjectRows").innerHTML = projects.map((p) => {
+        const reporter = reporters.find((r) => Number(r.id) === Number(p.reporter_id));
+        return `<tr>
+          <td>${escapeHTML(p.title)}<div class="table-muted">${escapeHTML(p.topic || "No topic")}</div></td>
+          <td>${escapeHTML(reporter?.name || "Unknown reporter")}</td>
+          <td>${p.file_path ? `${escapeHTML(p.file_name || "Project file")}<div class="table-muted">Cloud storage</div>` : LEGACY_ASSETS.has(p.file_name) ? `${escapeHTML(p.file_name)}<div class="table-muted">Bundled asset · upload to cloud optional</div>` : `<span class="table-muted">No file attached</span>`}</td>
+          <td><span class="table-status ${p.is_archived ? "archived" : ""}">${p.is_archived ? "Archived" : "Active"}</span></td>
+          <td><div class="table-actions">
+            <button type="button" data-edit-project="${escapeHTML(p.id)}">Edit</button>
+            <button type="button" data-toggle-project="${escapeHTML(p.id)}">${p.is_archived ? "Restore" : "Archive"}</button>
+            <button type="button" class="delete-row" data-delete-project="${escapeHTML(p.id)}">Delete</button>
+          </div></td></tr>`;
+      }).join("") || `<tr><td colspan="5">No projects yet. Add the first project above.</td></tr>`;
+
+      populateProjectReporterOptions(el("projectReporter").value || null);
+    }
+
+    function switchAdminTab(tabName) {
+      const reportersTab = tabName === "reporters";
+      el("adminReporterPane").hidden = !reportersTab;
+      el("adminProjectPane").hidden = reportersTab;
+      document.querySelectorAll("[data-admin-tab]").forEach((button) => {
+        const active = button.dataset.adminTab === tabName;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    function resetReporterForm() {
+      editingReporterId = null;
+      el("reporterForm").reset();
+      el("editingReporterId").value = "";
+      el("reporterOrder").value = String(Math.max(0, ...reporters.map((r) => Number(r.display_order) || 0)) + 1);
+      el("saveReporterBtn").textContent = "＋ Add reporter";
+      el("cancelReporterEdit").hidden = true;
+    }
+
+    function resetProjectForm() {
+      editingProjectId = null;
+      el("projectForm").reset();
+      el("editingProjectId").value = "";
+      populateProjectReporterOptions();
+      el("saveProjectBtn").textContent = "＋ Add project";
+      el("cancelProjectEdit").hidden = true;
+    }
+
+    async function handleReporterSave(event) {
+      event.preventDefault();
+      if (!ensureAdmin()) return;
+      const name = el("reporterName").value.trim();
+      const bio = el("reporterBio").value.trim();
+      const displayOrder = Number(el("reporterOrder").value);
+      if (!name || !Number.isInteger(displayOrder) || displayOrder < 1) {
+        setAdminFeedback("Enter a reporter name and a valid display order.", "error");
+        return;
+      }
+      const payload = { name, bio, display_order: displayOrder, is_archived: false, updated_at: new Date().toISOString() };
+      const button = el("saveReporterBtn");
+      const wasEditing = editingReporterId !== null;
+      button.disabled = true;
+      try {
+        let result;
+        if (editingReporterId !== null) {
+          result = await supabaseClient.from(REPORTERS_TABLE).update(payload).eq("id", editingReporterId).select().single();
+        } else {
+          result = await supabaseClient.from(REPORTERS_TABLE).insert(payload).select().single();
+        }
+        if (result.error) throw result.error;
+        await loadRemoteData();
+        resetReporterForm();
+        setAdminFeedback(wasEditing ? "Reporter updated successfully." : "Reporter added successfully.", "success");
+      } catch (error) {
+        console.error("Reporter save failed:", error);
+        setAdminFeedback(error.message || "Could not save reporter.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function safeFileName(name) {
+      return String(name || "project-file").normalize("NFKD")
+        .replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^\.+/, "").slice(-120) || "project-file";
+    }
+
+    function validateProjectFile(file) {
+      if (!file) return;
+      const extension = file.name.split(".").pop().toLowerCase();
+      if (!ALLOWED_EXTENSIONS.has(extension)) throw new Error("Unsupported file type. Upload PDF, Word, PowerPoint, PNG, JPG, WEBP, or HTML files.");
+      if (file.size > MAX_FILE_SIZE) throw new Error("The file is larger than 50 MB. Choose a smaller file.");
+      if (file.size === 0) throw new Error("The selected file is empty.");
+    }
+
+    async function uploadProjectFile(file, reporterId) {
+      validateProjectFile(file);
+      const randomId = (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const path = `${reporterId}/${Date.now()}-${randomId}-${safeFileName(file.name)}`;
+      const extension = file.name.split(".").pop().toLowerCase();
+      const uploadMimeType = file.type || MIME_BY_EXTENSION[extension] || "application/octet-stream";
+      const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(path, file, {
+        cacheControl: "3600", contentType: uploadMimeType, upsert: false
+      });
+      if (error) throw error;
+      return path;
+    }
+
+    async function removeStorageFiles(paths) {
+      const cleanPaths = paths.filter(Boolean);
+      if (!cleanPaths.length) return;
+      const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).remove(cleanPaths);
+      if (error) throw error;
+    }
+
+    async function handleProjectSave(event) {
+      event.preventDefault();
+      if (!ensureAdmin()) return;
+      const reporterId = Number(el("projectReporter").value);
+      const title = el("projectTitle").value.trim();
+      const topic = el("projectTopic").value.trim();
+      const description = el("projectDescription").value.trim();
+      const file = el("projectFile").files[0] || null;
+      const existing = editingProjectId ? projects.find((p) => String(p.id) === String(editingProjectId)) : null;
+      if (!reporterId || !title) {
+        setAdminFeedback("Choose a reporter and enter a project title.", "error");
+        return;
+      }
+      if (!existing && !file) {
+        setAdminFeedback("Choose a project file before adding a new project.", "error");
+        return;
+      }
+      try { validateProjectFile(file); } catch (error) {
+        setAdminFeedback(error.message, "error");
+        return;
+      }
+      const button = el("saveProjectBtn");
+      button.disabled = true;
+      button.textContent = "Saving project…";
+      let newPath = null;
+      let recordSaved = false;
+      try {
+        if (file) {
+          button.textContent = "Uploading file…";
+          setAdminFeedback("Uploading the new project file…");
+          newPath = await uploadProjectFile(file, reporterId);
+        }
+        button.textContent = "Saving project…";
+        setAdminFeedback("Saving project details…");
+        const payload = {
+          reporter_id: reporterId, title, topic, description,
+          file_path: newPath || existing?.file_path || null,
+          file_name: file?.name || existing?.file_name || null,
+          mime_type: file?.type || existing?.mime_type || null,
+          file_size: file?.size ?? existing?.file_size ?? null,
+          is_archived: false, updated_at: new Date().toISOString()
+        };
+        const result = existing
+          ? await supabaseClient.from(PROJECTS_TABLE).update(payload).eq("id", editingProjectId).select().single()
+          : await supabaseClient.from(PROJECTS_TABLE).insert(payload).select().single();
+        if (result.error) throw result.error;
+        recordSaved = true;
+        // Remove the previous object only after its replacement record is safely saved.
+        if (newPath && existing?.file_path && existing.file_path !== newPath) {
+          try { await removeStorageFiles([existing.file_path]); }
+          catch (cleanupError) { console.warn("Old file cleanup is pending:", cleanupError); }
+        }
+        await loadRemoteData();
+        resetProjectForm();
+        setAdminFeedback(existing ? "Project updated successfully." : "Project added successfully.", "success");
+      } catch (error) {
+        if (newPath && !recordSaved) {
+          try { await removeStorageFiles([newPath]); }
+          catch (cleanupError) { console.warn("Could not clean up the failed upload:", cleanupError); }
+        }
+        console.error("Project save failed:", error);
+        setAdminFeedback(error.message || "Could not save project.", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = editingProjectId ? "Save project changes" : "＋ Add project";
+      }
+    }
+
+    async function toggleArchive(tableName, id, archived) {
+      if (!ensureAdmin()) return;
+      const { error } = await supabaseClient.from(tableName)
+        .update({ is_archived: !archived, updated_at: new Date().toISOString() }).eq("id", id);
+      if (error) throw error;
+      await loadRemoteData();
+    }
+
+    async function deleteProject(projectId) {
+      if (!ensureAdmin()) return;
+      const project = projects.find((p) => String(p.id) === String(projectId));
+      if (!project || !confirm(`Permanently delete “${project.title}”? This cannot be undone.`)) return;
+      const { error } = await supabaseClient.from(PROJECTS_TABLE).delete().eq("id", projectId);
+      if (error) throw error;
+      if (project.file_path) {
+        try { await removeStorageFiles([project.file_path]); }
+        catch (cleanupError) { console.warn("Project deleted, but its storage object could not be removed:", cleanupError); }
+      }
+      await loadRemoteData();
+      setAdminFeedback("Project deleted.", "success");
+    }
+
+    async function deleteReporter(reporterId) {
+      if (!ensureAdmin()) return;
+      const reporter = reporters.find((r) => Number(r.id) === Number(reporterId));
+      if (!reporter || !confirm(`Permanently delete ${reporter.name} and all of their project records? This cannot be undone.`)) return;
+      const paths = reporterProjects(reporterId, true).map((p) => p.file_path).filter(Boolean);
+      const { error } = await supabaseClient.from(REPORTERS_TABLE).delete().eq("id", reporterId);
+      if (error) throw error;
+      if (paths.length) {
+        try { await removeStorageFiles(paths); }
+        catch (cleanupError) { console.warn("Reporter deleted, but some file objects may need cleanup:", cleanupError); }
+      }
+      await loadRemoteData();
+      setAdminFeedback("Reporter and associated project records deleted.", "success");
+    }
+
+    function editReporter(reporterId) {
+      const reporter = reporters.find((r) => Number(r.id) === Number(reporterId));
+      if (!reporter) return;
+      switchAdminTab("reporters");
+      editingReporterId = reporter.id;
+      el("editingReporterId").value = String(reporter.id);
+      el("reporterName").value = reporter.name || "";
+      el("reporterBio").value = reporter.bio || "";
+      el("reporterOrder").value = String(reporter.display_order || 1);
+      el("saveReporterBtn").textContent = "Save reporter changes";
+      el("cancelReporterEdit").hidden = false;
+      el("reporterName").focus();
+    }
+
+    function editProject(projectId) {
+      const project = projects.find((p) => String(p.id) === String(projectId));
+      if (!project) return;
+      switchAdminTab("projects");
+      editingProjectId = project.id;
+      el("editingProjectId").value = String(project.id);
+      populateProjectReporterOptions(project.reporter_id);
+      el("projectReporter").value = String(project.reporter_id);
+      el("projectTitle").value = project.title || "";
+      el("projectTopic").value = project.topic || "";
+      el("projectDescription").value = project.description || "";
+      el("projectFile").value = "";
+      el("saveProjectBtn").textContent = "Save project changes";
+      el("cancelProjectEdit").hidden = false;
+      el("projectTitle").focus();
+    }
+
+    function showProject(projectId) {
+      const project = projects.find((p) => String(p.id) === String(projectId) && !p.is_archived);
+      if (!project || !isProjectAvailable(project)) {
+        setNotice("This project does not have an available file yet.", "error");
+        return;
+      }
+      const url = projectFileUrl(project);
+      if (!url) {
+        setNotice("Could not create a link for this project file.", "error");
+        return;
+      }
+      currentProjectId = project.id;
+      lastViewerTrigger = document.activeElement;
+      const reporter = reporters.find((r) => Number(r.id) === Number(project.reporter_id));
+      const name = project.file_name || "project-file";
+      const extension = name.split(".").pop().toLowerCase();
+      const isHtmlPresentation = extension === "html" || extension === "htm";
+      const canPreview = extension === "pdf" || isHtmlPresentation || ["png", "jpg", "jpeg", "webp"].includes(extension);
+      // Uploaded HTML is rendered with an opaque sandbox origin (no allow-same-origin,
+      // no top navigation, and no access to the exhibition page's DOM/storage).
+      viewerFrame.setAttribute("sandbox", isHtmlPresentation ? "allow-scripts allow-downloads" : "allow-scripts allow-same-origin allow-downloads");
+      viewerTitle.textContent = project.title || "Project presentation";
+      openOriginal.href = url;
+      openOriginal.download = name;
+      viewerFrame.title = `${project.title || "Project"} — ${reporter?.name || "Reporter"}`;
+      viewerFrame.style.display = canPreview ? "block" : "none";
+      el("viewerDocument").style.display = canPreview ? "none" : "flex";
+      if (canPreview) {
+        viewerFrame.src = extension === "pdf" ? `${url}#view=Fit&toolbar=1&navpanes=0` : url;
+      } else {
+        viewerFrame.src = "about:blank";
+        el("documentFileName").textContent = name;
+        el("documentMessage").textContent = `${extension.toUpperCase()} file · ${project.description || "This file is ready to open or download."}`;
+        el("downloadDocument").href = url;
+        el("downloadDocument").download = name;
+      }
+      const available = projects.filter((p) => !p.is_archived && isProjectAvailable(p));
+      const currentIndex = available.findIndex((p) => String(p.id) === String(project.id));
+      viewerCounter.textContent = `${reporter?.name || "Reporter"} · Project ${currentIndex + 1} of ${available.length}`;
+      el("previousButton").disabled = currentIndex <= 0;
+      el("nextButton").disabled = currentIndex < 0 || currentIndex >= available.length - 1;
       viewer.classList.add("open");
       viewer.setAttribute("aria-hidden", "false");
       document.body.classList.add("modal-open");
-
-      document.getElementById("closeViewer").focus();
+      el("closeViewer").focus();
     }
 
-    function showCurrentPresentation() {
-      const p = presenters[currentIndex];
-      const saved = uploadedFiles.get(p.id);
-      const remote = remoteUploads.get(p.id);
-
-      const url = remote
-        ? remote.publicUrl
-        : (saved ? getUploadUrl(p.id) : safeFileUrl(p.file));
-
-      const fileName = remote
-        ? remote.fileName
-        : (saved ? saved.fileName : p.file);
-
-      const extension = String(fileName).split(".").pop().toLowerCase();
-      const isPdf = extension === "pdf";
-      const isHtml = extension === "html" || extension === "htm";
-
-      viewerTitle.textContent = p.name + " — " + p.topic;
-      openOriginal.href = url;
-      openOriginal.download = (saved || remote) ? fileName : "";
-      viewerFrame.title = p.name + " presentation";
-
-      viewerFrame.style.display = (isPdf || isHtml) ? "block" : "none";
-
-      document.getElementById("viewerDocument").style.display =
-        (isPdf || isHtml) ? "none" : "flex";
-
-      if (isPdf || isHtml) {
-        viewerFrame.src = isPdf
-          ? url + "#view=Fit&toolbar=1&navpanes=0"
-          : url;
-      } else {
-        viewerFrame.src = "about:blank";
-
-        document.getElementById("documentFileName").textContent = fileName;
-
-        document.getElementById("documentMessage").textContent =
-          "This " + extension.toUpperCase() +
-          " file is ready. Your browser may not preview this format here, " +
-          "so use the button below to open or download the original presentation.";
-
-        const download = document.getElementById("downloadDocument");
-
-        download.href = url;
-        download.download = (saved || remote) ? fileName : "";
-      }
-
-      viewerCounter.textContent =
-        `${p.name} · Reporter ${currentIndex + 1} of ${presenters.length} · ` +
-        `${presenters.filter(x => hasPresentation(x)).length} works uploaded`;
-
-      const available = presenters
-        .map((x, i) => hasPresentation(x) ? i : -1)
-        .filter(i => i >= 0);
-
-      const pos = available.indexOf(currentIndex);
-
-      document.getElementById("previousButton").disabled = pos <= 0;
-      document.getElementById("nextButton").disabled = pos >= available.length - 1;
-    }
-
-    function movePresentation(direction) {
-      const available = presenters
-        .map((x, i) => hasPresentation(x) ? i : -1)
-        .filter(i => i >= 0);
-
-      const pos = available.indexOf(currentIndex);
-      const next = available[pos + direction];
-
-      if (next !== undefined) {
-        currentIndex = next;
-        showCurrentPresentation();
-      }
+    function moveProject(direction) {
+      const available = projects.filter((p) => !p.is_archived && isProjectAvailable(p));
+      const currentIndex = available.findIndex((p) => String(p.id) === String(currentProjectId));
+      const nextProject = available[currentIndex + direction];
+      if (nextProject) showProject(nextProject.id);
     }
 
     function closePresentation() {
@@ -1795,218 +2279,186 @@
       viewer.setAttribute("aria-hidden", "true");
       document.body.classList.remove("modal-open");
       viewerFrame.src = "about:blank";
+      currentProjectId = null;
+      if (lastViewerTrigger && typeof lastViewerTrigger.focus === "function") lastViewerTrigger.focus();
     }
 
-    // EDIT REPORTER NAME AND OPEN PRESENTATION
-    gallery.addEventListener("click", async event => {
-      const renameButton = event.target.closest("[data-rename]");
-
-      if (renameButton) {
-        const reporter = presenters.find(
-          p => p.id === Number(renameButton.dataset.rename)
-        );
-
-        if (!reporter) return;
-
-        const updatedName = prompt("Enter the reporter’s name:", reporter.name);
-
-        if (updatedName === null) return;
-
-        const cleanName = updatedName.trim();
-
-        if (!cleanName) {
-          alert("Please enter a name. The reporter name cannot be empty.");
-          return;
-        }
-
-        if (!ensureBackendReady()) return;
-
-        const oldName = reporter.name;
-        reporter.name = cleanName.slice(0, 80);
-
-        try {
-          if (supabaseConfigured) {
-            await saveRemoteReporterRecord(reporter);
-          }
-
-          saveCustomNames();
-          renderCards();
-        } catch (error) {
-          reporter.name = oldName;
-
-          console.error("Could not save shared reporter name:", error);
-
-          alert(
-            "The reporter name could not be saved online.\n\n" +
-            "Error: " + (error.message || "Unknown error")
-          );
-
-          renderCards();
-        }
-
-        return;
-      }
-
-      const button = event.target.closest("[data-open]");
-
-      if (button) {
-        openPresentation(Number(button.dataset.open));
-      }
+    // Public exhibition events
+    gallery.addEventListener("click", (event) => {
+      const projectButton = event.target.closest("[data-view-project]");
+      if (projectButton && !projectButton.disabled) showProject(projectButton.dataset.viewProject);
     });
 
-    // UPLOAD INFOGRAPHIC
-    gallery.addEventListener("change", async event => {
-      const input = event.target.closest("input[data-upload]");
-
-      if (!input || !input.files || !input.files[0]) return;
-
-      const file = input.files[0];
-      const extension = file.name.split(".").pop().toLowerCase();
-      const presenterId = Number(input.dataset.upload);
-
-      if (!allowedExtensions.includes(extension)) {
-        alert("Please upload a PDF, DOC, DOCX, PPT, or PPTX file.");
-        input.value = "";
-        return;
-      }
-
-      if (file.size > 50 * 1024 * 1024) {
-        alert("The file is too large. Please choose a file smaller than 50 MB.");
-        input.value = "";
-        return;
-      }
-
-      if (!ensureBackendReady()) {
-        input.value = "";
-        return;
-      }
-
-      try {
-        if (supabaseConfigured) {
-          await uploadSharedFile(presenterId, file);
-        } else {
-          await saveUploadLocally(presenterId, file);
-        }
-
-        const oldUrl = objectUrls.get(presenterId);
-
-        if (oldUrl) {
-          URL.revokeObjectURL(oldUrl);
-        }
-
-        objectUrls.delete(presenterId);
-
-        renderCards();
-
-        alert(
-          "Infographic uploaded for " +
-          presenters.find(p => p.id === presenterId).name +
-          (supabaseConfigured
-            ? ". It is now shared with everyone."
-            : ". It is saved only in this browser because Supabase is not configured yet.")
-        );
-      } catch (error) {
-        console.error("Upload failed:", error);
-
-        alert(
-          "Upload failed.\n\n" +
-          "Error: " + (error.message || "Unknown error") +
-          "\n\nCheck your Storage permissions and database policies."
-        );
-      }
-
-      input.value = "";
-    });
-
-    // FILTERS
-    document.querySelectorAll(".filter").forEach(button => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
-
-        button.classList.add("active");
-        activeFilter = button.dataset.filter;
-
-        renderCards();
-      });
-    });
-
+    document.querySelectorAll(".filter").forEach((button) => button.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      activeFilter = button.dataset.filter;
+      renderCards();
+    }));
     searchInput.addEventListener("input", renderCards);
 
-    document.getElementById("closeViewer")
-      .addEventListener("click", closePresentation);
+    // Admin events
+    el("adminOpenBtn").addEventListener("click", () => {
+      if (isAdmin) {
+        adminConsole.hidden ? showAdminConsole() : adminConsole.scrollIntoView({ behavior: "smooth" });
+      } else openAdminLogin();
+    });
+    el("adminLoginForm").addEventListener("submit", signInAdmin);
+    el("closeLoginBtn").addEventListener("click", () => adminLoginDialog.close());
+    el("signOutBtn").addEventListener("click", signOutAdmin);
+    el("reporterForm").addEventListener("submit", handleReporterSave);
+    el("projectForm").addEventListener("submit", handleProjectSave);
+    el("cancelReporterEdit").addEventListener("click", resetReporterForm);
+    el("cancelProjectEdit").addEventListener("click", resetProjectForm);
+    el("refreshDataBtn").addEventListener("click", async () => {
+      try { await loadRemoteData(); setAdminFeedback("Data refreshed.", "success"); }
+      catch (error) { setAdminFeedback(error.message, "error"); }
+    });
+    document.querySelectorAll("[data-admin-tab]").forEach((button) => button.addEventListener("click", () => switchAdminTab(button.dataset.adminTab)));
 
-    document.getElementById("previousButton")
-      .addEventListener("click", () => movePresentation(-1));
-
-    document.getElementById("nextButton")
-      .addEventListener("click", () => movePresentation(1));
-
-    document.getElementById("fullscreenButton")
-      .addEventListener("click", () => {
-        const target = document.getElementById("frameWrap");
-
-        if (document.fullscreenElement) {
-          document.exitFullscreen?.();
-        } else {
-          target.requestFullscreen?.();
-        }
-      });
-
-    viewer.addEventListener("click", event => {
-      if (event.target === viewer) {
-        closePresentation();
+    adminConsole.addEventListener("click", async (event) => {
+      const target = event.target.closest("button");
+      if (!target) return;
+      try {
+        if (target.dataset.editReporter) editReporter(target.dataset.editReporter);
+        else if (target.dataset.toggleReporter) {
+          const reporter = reporters.find((r) => Number(r.id) === Number(target.dataset.toggleReporter));
+          if (reporter && confirm(`${reporter.is_archived ? "Restore" : "Archive"} ${reporter.name}?`)) {
+            await toggleArchive(REPORTERS_TABLE, reporter.id, reporter.is_archived);
+            setAdminFeedback(reporter.is_archived ? "Reporter restored." : "Reporter archived.", "success");
+          }
+        } else if (target.dataset.deleteReporter) await deleteReporter(Number(target.dataset.deleteReporter));
+        else if (target.dataset.editProject) editProject(target.dataset.editProject);
+        else if (target.dataset.toggleProject) {
+          const project = projects.find((p) => String(p.id) === String(target.dataset.toggleProject));
+          if (project && confirm(`${project.is_archived ? "Restore" : "Archive"} “${project.title}”?`)) {
+            await toggleArchive(PROJECTS_TABLE, project.id, project.is_archived);
+            setAdminFeedback(project.is_archived ? "Project restored." : "Project archived.", "success");
+          }
+        } else if (target.dataset.deleteProject) await deleteProject(target.dataset.deleteProject);
+      } catch (error) {
+        console.error("Admin action failed:", error);
+        setAdminFeedback(error.message || "The requested action failed.", "error");
       }
     });
 
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && viewer.classList.contains("open")) {
-        closePresentation();
-      }
-
-      if (viewer.classList.contains("open") && event.key === "ArrowRight") {
-        movePresentation(1);
-      }
-
-      if (viewer.classList.contains("open") && event.key === "ArrowLeft") {
-        movePresentation(-1);
-      }
+    // Viewer controls and keyboard support
+    el("closeViewer").addEventListener("click", closePresentation);
+    el("previousButton").addEventListener("click", () => moveProject(-1));
+    el("nextButton").addEventListener("click", () => moveProject(1));
+    el("fullscreenButton").addEventListener("click", () => {
+      const target = el("frameWrap");
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else target.requestFullscreen?.();
+    });
+    viewer.addEventListener("click", (event) => { if (event.target === viewer) closePresentation(); });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && viewer.classList.contains("open")) closePresentation();
+      if (viewer.classList.contains("open") && event.key === "ArrowRight") moveProject(1);
+      if (viewer.classList.contains("open") && event.key === "ArrowLeft") moveProject(-1);
     });
 
-    // INITIALIZE WEBSITE AND CONNECT TO SUPABASE
+    // Initial connection. If setup is incomplete, visitors still see the seed directory
+    // in read-only preview mode; no client-side writes are allowed.
     async function initializeGallery() {
-      if (supabaseConfigured) {
-        try {
-          await loadSharedData();
-        } catch (error) {
-          backendError = true;
-          backendReady = false;
-
-          console.error("Could not connect to Supabase:", error);
-
-          alert(
-            "SUPABASE CONNECTION FAILED\n\n" +
-            "Error: " + (error.message || "Unknown error") +
-            "\n\n" +
-            "Possible causes:\n" +
-            "1. Incorrect project URL or Publishable Key.\n" +
-            "2. The reporter_infographics table does not exist.\n" +
-            "3. The database permissions or RLS policies are blocking access.\n" +
-            "4. The Supabase project is unavailable.\n\n" +
-            "Please send me the exact error message."
-          );
-        }
-      } else {
+      updateAdminButton();
+      if (!supabaseClient) {
         backendReady = false;
-
-        try {
-          await getSavedUploads();
-        } catch (error) {
-          console.error("Could not load local uploads:", error);
-        }
+        const restored = restoreExhibitionCache();
+        setNotice(restored
+          ? "Offline preview: showing the last cached exhibition data. Changes are disabled until the shared database reconnects."
+          : "Preview mode: the Supabase library did not load. The original bundled projects are available; shared data and administrator tools need an internet connection.", "error");
+        renderCards();
+        return;
       }
-
-      renderCards();
+      try {
+        await refreshAdminAccess();
+        await loadRemoteData();
+        setNotice("Connected to the shared exhibition database.", "success");
+        if (isAdmin) setAdminFeedback("You are signed in as an authorized administrator.", "success");
+      } catch (error) {
+        backendReady = false;
+        console.error("Exhibition database initialization failed:", error);
+        const restored = restoreExhibitionCache();
+        if (!restored) {
+          reporters = SEED_REPORTERS.map(([id, name], index) => ({ id, name, bio: "", display_order: index + 1, is_archived: false }));
+          projects = SEED_PROJECTS_PREVIEW.slice();
+        }
+        setNotice((restored
+          ? "Offline preview: showing the last cached exhibition data. Changes are disabled until the shared database reconnects. "
+          : "Read-only preview: database setup is not complete or the connection failed. Run the included supabase_setup.sql, then reload this page. ") + "Details: " + (error.message || "Unknown connection error"), "error");
+        renderCards();
+      }
     }
+
+    // Cinematic micro-interactions retained from the previous version.
+    (() => {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const progress = el("scrollProgress");
+      const canvas = el("motionCanvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [], raf = 0;
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      const updateProgress = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+      };
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+      if (!reduce && "IntersectionObserver" in window) {
+        const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
+          if (entry.isIntersecting) { entry.target.classList.add("motion-in"); reveal.unobserve(entry.target); }
+        }), { threshold: 0.12 });
+        document.querySelectorAll(".section-intro,.stats,.toolbar,.about-inner").forEach((item) => reveal.observe(item));
+      } else document.querySelectorAll(".section-intro,.stats,.toolbar,.about-inner").forEach((item) => item.classList.add("motion-in"));
+      document.addEventListener("pointermove", (event) => {
+        const card = event.target.closest?.(".member-card");
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        }
+      }, { passive: true });
+      function burst(x, y, count = 90) {
+        if (reduce) return;
+        const colors = ["#ffd95a", "#ff70b7", "#5bd8e8", "#8cdb9a", "#8057f5"];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2 + Math.random() * 7;
+          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2,
+            gravity: 0.13, life: 55 + Math.random() * 35, size: 2 + Math.random() * 4,
+            color: colors[i % colors.length], spin: Math.random() * 6 });
+        }
+        if (!raf) animate();
+      }
+      function animate() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        particles = particles.filter((p) => p.life > 0);
+        particles.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.vx *= 0.99; p.life--;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin += 0.08);
+          ctx.globalAlpha = Math.min(1, p.life / 22); ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.7); ctx.restore();
+        });
+        if (particles.length) raf = requestAnimationFrame(animate);
+        else { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+      }
+      document.addEventListener("click", (event) => {
+        if (event.target.closest(".btn-primary,.nav-cta,[data-view-project]")) burst(event.clientX || window.innerWidth / 2, event.clientY || window.innerHeight / 2, 65);
+      });
+      try {
+        if (!reduce && !sessionStorage.getItem("squad3-welcomed")) {
+          setTimeout(() => { burst(window.innerWidth * 0.5, window.innerHeight * 0.32, 105); sessionStorage.setItem("squad3-welcomed", "1"); }, 850);
+        }
+      } catch (_) { /* Storage may be unavailable in private browsing. */ }
+    })();
 
     initializeGallery();
   </script>
